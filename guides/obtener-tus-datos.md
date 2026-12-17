@@ -20,7 +20,7 @@ FamilySearch tenía una descarga oficial, limitada a 8 generaciones, pero su pá
 - Incluye coordenadas, fuentes y notas.
 - Con `--ampliar` sigue subiendo por las ramas.
 
-En una terminal abierta en la carpeta del repositorio:
+En Ubuntu, Debian o Mint, primero instala `python3-venv` (`sudo apt install python3-venv`). Luego, en una terminal abierta en la carpeta del repositorio:
 
 ```bash
 python3 descargar/familysearch.py          # Windows: py descargar\familysearch.py

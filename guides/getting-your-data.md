@@ -20,7 +20,7 @@ FamilySearch used to offer an official export of up to 8 generations, but its pa
 - It includes coordinates, sources and notes.
 - With `--ampliar` it keeps climbing your branches.
 
-In a terminal opened in the repository folder:
+On Ubuntu, Debian or Mint, first install `python3-venv` (`sudo apt install python3-venv`). Then, in a terminal opened in the repository folder:
 
 ```bash
 python3 descargar/familysearch.py          # Windows: py descargar\familysearch.py

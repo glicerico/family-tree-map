@@ -36,6 +36,7 @@ Every command has a Spanish and an English name. Messages follow the system lang
 - Check Python: `python3 --version` (on Windows, `py --version`). Version 3.8 or newer is needed.
 - Building the atlas installs nothing: there are no dependencies.
 - If Python is missing, help them install it from python.org or their system's package manager.
+- On Ubuntu, Debian or Mint the FamilySearch download also needs `sudo apt install python3-venv` (the person runs it: it asks for their system password).
 - Always work from the root of this repository.
 
 ### 1. Show the demo

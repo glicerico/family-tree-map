@@ -47,6 +47,15 @@ table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
 td{padding:10px 6px;border-top:1px solid var(--edge);vertical-align:top}
 td:first-child{font-weight:600;white-space:nowrap;padding-right:16px}
 .cta{display:inline-flex;align-items:center;min-height:48px;padding:10px 22px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;margin-top:14px}
+.cmd{display:flex;align-items:center;gap:8px;background:#070d18;border:1px solid var(--edge);border-radius:10px;padding:8px 8px 8px 14px;margin-top:8px;max-width:100%}
+.cmd code{flex:1;font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);overflow-x:auto;white-space:pre}
+.cmd button{flex:none;background:var(--card2);border:1px solid var(--edge);border-radius:8px;color:var(--mut);font:13px var(--sans);padding:6px 10px;cursor:pointer;min-height:34px}
+.cmd button:hover{color:var(--ink)}
+.so{font-size:14px;color:var(--dim);margin-top:10px}
+.os{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;margin:10px 0 0}
+.os dt{font-weight:600;font-size:14px;color:var(--ink);background:var(--card2);border:1px solid var(--edge);border-radius:999px;padding:2px 10px;height:fit-content;text-align:center}
+.os dd{margin:0;font-size:15px;color:var(--mut)}
+@media(max-width:560px){.os{grid-template-columns:1fr}.os dt{justify-self:start}}
 footer{max-width:860px;margin:0 auto;padding:30px max(5vw,16px) 50px;color:var(--dim);font-size:14px;border-top:1px solid #1c2a42}
 </style>
 </head>
@@ -63,7 +72,7 @@ footer{max-width:860px;margin:0 auto;padding:30px max(5vw,16px) 50px;color:var(-
   <h1><span lang="es">Cómo sacar tu árbol en un archivo GEDCOM</span><span lang="en">How to get your tree as a GEDCOM file</span></h1>
   <p class="lede"><span lang="es">GEDCOM (<code>.ged</code>) es el formato estándar para mover árboles genealógicos entre programas. Casi todos los sitios lo exportan; aquí está el camino en cada uno. Cuando lo tengas, <a href="../make/">suéltalo en «Haz tu mapa»</a>.</span><span lang="en">GEDCOM (<code>.ged</code>) is the standard format for moving family trees between programs. Almost every site exports it; here is the path in each one. Once you have it, <a href="../make/">drop it on "Make your map"</a>.</span></p>
   <nav class="indice" aria-label="Sitios / Sites">
-    <a href="#familysearch">FamilySearch</a><a href="#ancestry">Ancestry</a><a href="#myheritage">MyHeritage</a><a href="#otros"><span lang="es">Findmypast, Geni y otros</span><span lang="en">Findmypast, Geni and others</span></a><a href="#programas"><span lang="es">Programas de escritorio</span><span lang="en">Desktop programs</span></a>
+    <a href="#familysearch">FamilySearch</a><a href="#ancestry">Ancestry</a><a href="#myheritage">MyHeritage</a><a href="#otros"><span lang="es">Findmypast, Geni y otros</span><span lang="en">Findmypast, Geni and others</span></a><a href="#programas"><span lang="es">Programas de escritorio</span><span lang="en">Desktop programs</span></a><a href="#terminal"><span lang="es">Desde la terminal</span><span lang="en">From the terminal</span></a>
   </nav>
   <p class="small" style="margin-top:14px"><span lang="es">Los botones aparecen con su nombre en inglés, que es como los muestran la mayoría de estos sitios y programas; en la versión en español del sitio el texto equivalente está en el mismo lugar.</span><span lang="en">Buttons are shown with their names as these sites and programs display them; menu names can vary slightly between versions.</span></p>
 </section>
@@ -80,7 +89,7 @@ footer{max-width:860px;margin:0 auto;padding:30px max(5vw,16px) 50px;color:var(-
       <div class="ruta"><b>File</b><i>›</i><b>Export Data</b><i>›</i><b>GEDCOM File</b></div>
       <p class="small"><span lang="es">Si te pregunta qué incluir, deja todas las personas y los lugares. Guarda el <code>.ged</code> donde lo encuentres.</span><span lang="en">If it asks what to include, keep everyone and the places. Save the <code>.ged</code> somewhere you'll find it.</span></p></li>
   </ol>
-  <div class="nota bien"><span lang="es"><b>¿Usas la terminal o un agente de IA?</b> El <a href="https://github.com/glicerico/family-tree-map">repositorio</a> trae un script que baja tu árbol directamente, con coordenadas incluidas y la opción de seguir subiendo generaciones.</span><span lang="en"><b>Comfortable with a terminal or an AI agent?</b> The <a href="https://github.com/glicerico/family-tree-map">repository</a> has a script that downloads your tree directly, coordinates included, with an option to keep climbing generations.</span></div>
+  <div class="nota bien"><span lang="es"><b>¿Te animas con la terminal?</b> Hay un camino más directo: un script baja tu árbol de FamilySearch con las coordenadas incluidas (así el mapa trae líneas sin tener que ubicar nada) y puede seguir subiendo generaciones. <a href="#terminal">Ver los pasos</a>.</span><span lang="en"><b>OK with a terminal?</b> There's a more direct route: a script downloads your FamilySearch tree with coordinates included (so the map has lines without looking anything up) and can keep climbing generations. <a href="#terminal">See the steps</a>.</span></div>
 </section>
 
 <section class="fuente" id="ancestry">
@@ -125,6 +134,50 @@ footer{max-width:860px;margin:0 auto;padding:30px max(5vw,16px) 50px;color:var(-
   <p class="small"><span lang="es">Si el programa deja elegir la codificación, elige <b>UTF-8</b>. Si tu archivo termina en <code>.ftm</code>, <code>.rmtree</code> o <code>.gramps</code>, es el formato propio del programa: hay que exportarlo como arriba.</span><span lang="en">If the program lets you choose the encoding, pick <b>UTF-8</b>. If your file ends in <code>.ftm</code>, <code>.rmtree</code> or <code>.gramps</code>, it's the program's own format: export it as above.</span></p>
   <a class="cta" href="../make/"><span lang="es">Ya lo tengo: hacer mi mapa →</span><span lang="en">Got it: make my map →</span></a>
 </section>
+
+<section class="fuente" id="terminal">
+  <h2><span lang="es">Desde la terminal: FamilySearch directo</span><span lang="en">From the terminal: FamilySearch, directly</span> <span class="etiqueta media"><span lang="es">10–45 min · gratis</span><span lang="en">10–45 min · free</span></span></h2>
+  <p><span lang="es">El <a href="https://github.com/glicerico/family-tree-map">repositorio</a> trae un script que usa <a href="https://github.com/Linekio/getmyancestors">getmyancestors</a>, un programa libre y no oficial que entra a FamilySearch con tu cuenta, como lo harías tú en el navegador. Comparado con RootsMagic:</span><span lang="en">The <a href="https://github.com/glicerico/family-tree-map">repository</a> has a script that uses <a href="https://github.com/Linekio/getmyancestors">getmyancestors</a>, a free, unofficial program that signs in to FamilySearch with your account, the way you would in the browser. Compared with RootsMagic:</span></p>
+  <ul class="small">
+    <li><span lang="es">trae las <b>coordenadas</b> de cada lugar, así que el mapa dibuja las líneas de migración sin buscar nada;</span><span lang="en">it brings each place's <b>coordinates</b>, so the map draws migration lines without looking anything up;</span></li>
+    <li><span lang="es">puede <b>seguir subiendo generaciones</b> después, sobre las puntas de tu árbol;</span><span lang="en">it can <b>keep climbing generations</b> later, above the tips of your tree;</span></li>
+    <li><span lang="es">tu contraseña la escribes tú en la terminal y <b>no se guarda</b>.</span><span lang="en">you type your password yourself in the terminal and it is <b>not saved</b>.</span></li>
+  </ul>
+  <ol class="pasos">
+    <li><span lang="es"><b>Instala Python</b> 3.8 o más nuevo, según tu sistema:</span><span lang="en"><b>Install Python</b> 3.8 or newer, depending on your system:</span>
+      <dl class="os">
+        <dt>Windows</dt><dd><span lang="es">Descárgalo de <a href="https://www.python.org/downloads/">python.org</a> y, al instalarlo, marca la casilla <b>Add python.exe to PATH</b>.</span><span lang="en">Download it from <a href="https://www.python.org/downloads/">python.org</a> and, during setup, tick <b>Add python.exe to PATH</b>.</span></dd>
+        <dt>Mac</dt><dd><span lang="es">Descárgalo de <a href="https://www.python.org/downloads/">python.org</a> e instálalo como cualquier programa.</span><span lang="en">Download it from <a href="https://www.python.org/downloads/">python.org</a> and install it like any other program.</span></dd>
+        <dt>Linux</dt><dd><span lang="es">Ya viene instalado, pero en Ubuntu, Debian y Mint falta una pieza que el script necesita. Instálala con:</span><span lang="en">It's already installed, but Ubuntu, Debian and Mint lack a piece the script needs. Install it with:</span>
+          <div class="cmd"><code>sudo apt install python3-venv</code><button type="button">Copiar</button></div>
+          <p class="so"><span lang="es">Fedora: <code>sudo dnf install python3</code>. Arch y openSUSE ya traen todo.</span><span lang="en">Fedora: <code>sudo dnf install python3</code>. Arch and openSUSE already have everything.</span></p></dd>
+      </dl></li>
+    <li><span lang="es"><b>Descarga el repositorio</b> y descomprímelo:</span><span lang="en"><b>Download the repository</b> and unzip it:</span>
+      <div class="ruta"><b>github.com/glicerico/family-tree-map</b><i>›</i><b>Code</b><i>›</i><b>Download ZIP</b></div>
+      <p class="so"><span lang="es">La carpeta descomprimida se llama <code>family-tree-map-main</code>.</span><span lang="en">The unzipped folder is called <code>family-tree-map-main</code>.</span></p>
+      <p class="so"><span lang="es">o, si usas git:</span><span lang="en">or, if you use git:</span></p>
+      <div class="cmd"><code>git clone https://github.com/glicerico/family-tree-map</code><button type="button">Copiar</button></div></li>
+    <li><span lang="es"><b>Abre una terminal en esa carpeta:</b></span><span lang="en"><b>Open a terminal in that folder:</b></span>
+      <dl class="os">
+        <dt>Windows</dt><dd><span lang="es">Abre la carpeta, haz clic derecho en un espacio vacío y elige <i>Abrir en Terminal</i>.</span><span lang="en">Open the folder, right-click an empty space and choose <i>Open in Terminal</i>.</span></dd>
+        <dt>Mac</dt><dd><span lang="es">Abre <i>Terminal</i> (en Aplicaciones › Utilidades), escribe <code>cd</code> y un espacio, arrastra la carpeta a la ventana y pulsa Enter.</span><span lang="en">Open <i>Terminal</i> (in Applications › Utilities), type <code>cd</code> and a space, drag the folder onto the window and press Enter.</span></dd>
+        <dt>Linux</dt><dd><span lang="es">En el administrador de archivos, haz clic derecho dentro de la carpeta y elige <i>Abrir en una terminal</i>. O abre una terminal y escribe, por ejemplo:</span><span lang="en">In the file manager, right-click inside the folder and choose <i>Open in Terminal</i>. Or open a terminal and type, for example:</span>
+          <div class="cmd"><code>cd ~/Downloads/family-tree-map-main</code><button type="button">Copiar</button></div></dd>
+      </dl></li>
+    <li><span lang="es"><b>Corre la descarga:</b></span><span lang="en"><b>Run the download:</b></span>
+      <div class="cmd"><code>python3 descargar/familysearch.py</code><button type="button">Copiar</button></div>
+      <p class="so"><span lang="es">Mac y Linux, arriba; Windows:</span><span lang="en">Mac and Linux, above; Windows:</span></p>
+      <div class="cmd"><code>py descargar\familysearch.py</code><button type="button">Copiar</button></div>
+      <p class="small"><span lang="es">La primera vez instala getmyancestors en un entorno aparte (<code>.venv-descarga/</code>). Luego pregunta cuántas generaciones bajar: 10 es un buen comienzo.</span><span lang="en">The first time it installs getmyancestors in a separate environment (<code>.venv-descarga/</code>). Then it asks how many generations to download: 10 is a good start.</span></p></li>
+    <li><span lang="es"><b>Escribe tu usuario y tu contraseña de FamilySearch</b> cuando te los pida. La contraseña no se ve mientras la tecleas; es normal. No se guarda en ningún archivo.</span><span lang="en"><b>Type your FamilySearch username and password</b> when asked. The password stays invisible while you type; that's normal. It is not saved to any file.</span></li>
+    <li><span lang="es"><b>Espera</b> de 5 a 40 minutos, según el tamaño de tu árbol: la descarga va con calma para no saturar a FamilySearch. Al terminar tendrás <code>mis_datos/arbol.ged</code>: <a href="../make/">suéltalo en «Haz tu mapa»</a>.</span><span lang="en"><b>Wait</b> 5 to 40 minutes, depending on the size of your tree: the download goes gently so as not to overload FamilySearch. When it finishes you'll have <code>mis_datos/arbol.ged</code>: <a href="../make/">drop it on "Make your map"</a>.</span></li>
+  </ol>
+  <h3><span lang="es">¿Quieres más generaciones?</span><span lang="en">Want more generations?</span></h3>
+  <p class="small"><span lang="es">Esto baja 6 generaciones más sobre cada ancestro que aún no tiene padres, y las une a tu árbol (la versión anterior queda guardada en <code>mis_datos/arbol_anterior.ged</code>). Puedes repetirlo mientras FamilySearch tenga más.</span><span lang="en">This downloads 6 more generations above every ancestor who has no parents yet, and merges them into your tree (the previous version is kept in <code>mis_datos/arbol_anterior.ged</code>). Repeat it as long as FamilySearch has more.</span></p>
+  <div class="cmd"><code>python3 descargar/familysearch.py --ampliar 6</code><button type="button">Copiar</button></div>
+  <h3><span lang="es">¿Usas un agente de IA?</span><span lang="en">Using an AI agent?</span></h3>
+  <p class="small"><span lang="es">Abre la carpeta con tu agente (Claude Code, Codex, Cursor…) y dile: <i>«Lee AGENTS.md y ayúdame a crear el atlas de mi familia»</i>. Te guiará en todo, pero el paso de la descarga te pedirá que lo corras tú en tu propia terminal: así tu contraseña nunca pasa por el agente.</span><span lang="en">Open the folder with your agent (Claude Code, Codex, Cursor…) and tell it: <i>"Read AGENTS.md and help me create my family atlas."</i> It will guide you through everything, but it will ask you to run the download step yourself in your own terminal: that way your password never goes through the agent.</span></p>
+</section>
 </main>
 <footer><span lang="es">¿Algo cambió en algún sitio? <a href="https://github.com/glicerico/family-tree-map/issues">Avísanos en GitHub</a>.</span><span lang="en">Did something change on a site? <a href="https://github.com/glicerico/family-tree-map/issues">Tell us on GitHub</a>.</span></footer>
 <script>
@@ -138,6 +191,16 @@ function poner(l) {
 }
 document.querySelectorAll('.idiomas button').forEach(b => b.onclick = () => poner(b.dataset.idioma));
 poner(L);
+document.querySelectorAll('.cmd button').forEach(b => {
+  const txt = () => document.documentElement.lang === 'es' ? 'Copiar' : 'Copy';
+  b.textContent = txt();
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = document.documentElement.lang === 'es' ? '¡Copiado!' : 'Copied!'; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); getSelection().removeAllRanges(); getSelection().addRange(r); }
+    setTimeout(() => b.textContent = txt(), 1600);
+  };
+});
+document.querySelectorAll('.idiomas button').forEach(b => b.addEventListener('click', () => document.querySelectorAll('.cmd button').forEach(c => c.textContent = document.documentElement.lang === 'es' ? 'Copiar' : 'Copy')));
 </script>
 </body>
 </html>

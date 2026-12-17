@@ -62,7 +62,14 @@ def preparar():
     py = bin_venv("python")
     if not os.path.exists(py):
         print(t("Creando un entorno aparte para getmyancestors (.venv-descarga/)…", "Creating a separate environment for getmyancestors (.venv-descarga/)…"))
-        venv.EnvBuilder(with_pip=True).create(VENV)
+        try:
+            venv.EnvBuilder(with_pip=True).create(VENV)
+        except (subprocess.CalledProcessError, OSError):
+            shutil.rmtree(VENV, ignore_errors=True)  # no dejar un entorno a medias
+            sys.exit(t("No se pudo crear el entorno de Python. En Ubuntu, Debian o Mint falta un paquete; instálalo con:\n"
+                       "  sudo apt install python3-venv\ny vuelve a correr este script.",
+                       "Could not create the Python environment. On Ubuntu, Debian or Mint a package is missing; install it with:\n"
+                       "  sudo apt install python3-venv\nthen run this script again."))
     instalado = subprocess.run([py, "-m", "pip", "show", "getmyancestors"], capture_output=True, text=True).stdout
     if f"Version: {VERSION}" not in instalado:
         print(t(f"Instalando getmyancestors {VERSION}…", f"Installing getmyancestors {VERSION}…"))
