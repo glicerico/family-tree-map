@@ -6,7 +6,9 @@ Your job: help a person build **their family atlas**, a single HTML page with an
 - Use short sentences and no jargon.
 - Do every step you can yourself. Ask them only for what only they can do.
 
-The program's commands and messages are in Spanish. Every command has an English alias, and you translate for the person.
+Every command has a Spanish and an English name. Messages follow the system language (English or Spanish); set `FTM_LANG=en` or `FTM_LANG=es` to choose. Translate for the person if they speak another language.
+
+**No terminal needed:** if the person would rather not install anything, or you can't run commands for them, point them to the browser version, https://glicerico.github.io/family-tree-map/make/ . It runs this same program in their browser, the file never leaves their computer, and it offers to geocode places with their consent. The export guide is at https://glicerico.github.io/family-tree-map/guide/ .
 
 ## Rules you never break
 
@@ -39,12 +41,12 @@ The program's commands and messages are in Spanish. Every command has an English
 ### 1. Show the demo
 
 ```bash
-python3 atlas.py demo -o mis_datos/demo.html            # add --idioma en for an English page
+python3 atlas.py demo -o mis_datos/demo.html            # --idioma es|en; default: the system language
 ```
 
 Open it for them: `open` on macOS, `xdg-open` on Linux, `start` on Windows. If you can't, give them the path. Explain in two sentences what they will see: a map that animates century by century, which they can drag and zoom, and below it chapters, branches, routes and findings. The demo family is fictional.
 
-Ask which language they want their page in. Pass `--idioma en` for English; the default is Spanish.
+Ask which language they want their page in and pass `--idioma es` or `--idioma en`; the default is the system language.
 
 ### 2. Ask where their tree lives
 
@@ -60,6 +62,7 @@ Explain, without alarming them:
 - It is installed in a separate environment (`.venv-descarga/`), pinned to version 1.2.0.
 - They type their password themselves and it is not saved.
 - FamilySearch used to offer an official export of up to 8 generations, but it is no longer available.
+- If they'd rather not use a terminal at all: the free RootsMagic Essentials program signs in to FamilySearch, downloads their ancestors and exports a GEDCOM. The steps are in the guide page above.
 
 Ask them to **open a terminal in the repository folder** and type:
 
@@ -67,7 +70,7 @@ Ask them to **open a terminal in the repository folder** and type:
 python3 descargar/familysearch.py
 ```
 
-On Windows: `py descargar\familysearch.py`. The script asks how many generations to download (10 is a good start; the prompts are in Spanish). Depending on the size of the tree it takes 5 to 40 minutes.
+On Windows: `py descargar\familysearch.py`. The script asks how many generations to download (10 is a good start; the prompts follow the system language). Depending on the size of the tree it takes 5 to 40 minutes.
 
 - **Claude Code:** the `!` prefix does not give an interactive terminal for the password, so it has to be a separate terminal.
 - **When it finishes:** ask them to tell you, then check that `mis_datos/arbol.ged` exists.
@@ -129,6 +132,7 @@ Tell them how to use the page:
 - **Views:** the view buttons; "follow the story with the camera".
 - **People:** tap a dot to see that person's details; the search box at the top right.
 - **Tours:** "show this century on the map" in each chapter.
+- **Video:** the "Save video" button records the whole animation (about 30 s) as an MP4 they can send on WhatsApp.
 
 If you can take screenshots, check that the page looks right.
 
@@ -189,4 +193,5 @@ It downloads 6 more generations above every ancestor with no parents and merges 
 - **Test data:**
   - Use only the fictional family (`herramientas/generar_demo.py` regenerates it).
   - Never commit real people's trees.
-- **Published demos:** `python3 atlas.py demo -o docs/index.html` and `python3 atlas.py demo --idioma en -o docs/en.html`.
+- **Browser version:** `docs/make/` loads `atlas/web.py` in Pyodide from `docs/make/atlas.zip`. After changing anything in `atlas/`, run `python3 herramientas/construir_web.py`; a test fails if the zip is stale.
+- **Published demos:** `python3 atlas.py demo --idioma es --cta -o docs/index.html` and `python3 atlas.py demo --idioma en --cta -o docs/en.html`.

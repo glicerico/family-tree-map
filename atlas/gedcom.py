@@ -7,6 +7,8 @@ import codecs
 import re
 import unicodedata
 
+from .textos import t
+
 MESES = {
     # inglés y abreviaturas GEDCOM
     "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
@@ -274,7 +276,7 @@ def buscar_raiz(personas, criterio=None):
     """Elige la persona raíz: por ID GEDCOM (@I1@), ID de FamilySearch (fs:XXXX-XXX o
     XXXX-XXX) o parte del nombre. Sin criterio, la primera persona del archivo."""
     if not personas:
-        raise SystemExit("El archivo no tiene personas (INDI).")
+        raise SystemExit(t("El archivo no tiene personas (INDI).", "The file has no people (INDI)."))
     if not criterio:
         return next(iter(personas))
     c = criterio.strip()
@@ -292,6 +294,6 @@ def buscar_raiz(personas, criterio=None):
         return candidatos[0]
     if candidatos:
         lista = "\n".join(f"  {k}  {personas[k]['completo']}" for k in candidatos[:15])
-        raise SystemExit(f"Hay {len(candidatos)} personas que coinciden con «{criterio}»; "
-                         f"usa su ID con --raiz:\n{lista}")
-    raise SystemExit(f"No encontré a «{criterio}» en el archivo.")
+        raise SystemExit(t(f"Hay {len(candidatos)} personas que coinciden con «{criterio}»; usa su ID con --raiz:\n{lista}",
+                           f"{len(candidatos)} people match \"{criterio}\"; use their ID with --raiz:\n{lista}"))
+    raise SystemExit(t(f"No encontré a «{criterio}» en el archivo.", f"Could not find \"{criterio}\" in the file."))

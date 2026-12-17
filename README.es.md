@@ -8,6 +8,8 @@ Cada punto es un ancestro vivo en ese año. Cada línea une el lugar donde naci�
 
 **[Ver la demo en vivo con una familia ficticia →](https://glicerico.github.io/family-tree-map/)** ([in English](https://glicerico.github.io/family-tree-map/en.html)). También está en `docs/` al descargar el repositorio.
 
+**[Haz el mapa de tu familia en tu navegador →](https://glicerico.github.io/family-tree-map/make/)** Sin instalar nada, y tu archivo no sale de tu computadora.
+
 Además del mapa, tu atlas trae:
 
 - **Tu historia, siglo por siglo:** cuántos nacieron, dónde y qué fronteras cruzaron.
@@ -28,11 +30,21 @@ Además del mapa, tu atlas trae:
   - personas sin ninguna fuente.
 - **Castas y calidades coloniales**, con su significado, si tu árbol las registra.
 
-Todo queda en **un solo archivo HTML** que funciona sin internet y puedes guardar o enviar a tu familia.
+Todo queda en **un solo archivo HTML** que funciona sin internet y puedes guardar o enviar a tu familia. El botón **Guardar video** graba la animación en MP4 para mandarla por WhatsApp o redes.
 
 ---
 
-## La forma fácil: pídeselo a tu agente
+## La forma más fácil: en tu navegador
+
+1. Exporta tu árbol como archivo GEDCOM. La [guía paso a paso](https://glicerico.github.io/family-tree-map/guide/?lang=es) cubre FamilySearch, Ancestry, MyHeritage, Findmypast, Geni y los programas de escritorio.
+2. Abre **[Haz tu mapa](https://glicerico.github.io/family-tree-map/make/)** y suelta ahí el archivo.
+3. Revisa quién va al centro, deja que ubique tus pueblos en el mapa si tu archivo no trae coordenadas, y pulsa **Crear mi mapa**.
+
+La página corre este mismo programa dentro de tu navegador ([Pyodide](https://pyodide.org)): tu archivo no se sube a ningún lado. Lo único que sale de tu computadora, y solo si lo autorizas, es el texto de cada lugar, que se envía a OpenStreetMap para encontrar sus coordenadas.
+
+---
+
+## Con un agente de IA
 
 Si usas un asistente de programación (Claude Code, Codex, Cursor, Gemini CLI, Copilot u otro), no necesitas leer más.
 
@@ -98,7 +110,7 @@ Busca a los ancestros que se quedaron sin padres, baja 6 generaciones más sobre
 | `--raiz ID` | Elige la persona central: `@I12@`, un ID de FamilySearch (`fs:KWZQ-123`) o parte de su nombre. Para buscarla: `python3 atlas.py personas ARCHIVO --buscar Nombre`. |
 | `--familia "García López"` | Apellidos del encabezado |
 | `--titulo`, `--subtitulo` | Textos propios en lugar de los automáticos |
-| `--idioma en` | Página en inglés |
+| `--idioma en` | Idioma de la página, `es` o `en`. Por defecto, el de tu sistema. |
 | `--destacados archivo.txt` | Personas con nota propia, con la cadena que te une a ellas y su eslabón más débil. Ver [ejemplos/destacados_ficticios.txt](ejemplos/destacados_ficticios.txt). |
 | `--regiones archivo.json` | Agrupa estados o países en regiones históricas propias. Ver [ejemplos/regiones_ejemplo.json](ejemplos/regiones_ejemplo.json). |
 | `--max-regiones N` | Cuántas regiones tienen color propio, de 2 a 7 |
@@ -113,11 +125,11 @@ Otros comandos:
 - `lugares`: anota en `lugares.csv` los lugares sin coordenadas, para llenarlos a mano.
 - `ubicar`: busca esos lugares en OpenStreetMap.
 
-Para ver todas las opciones: `python3 atlas.py --help`.
+Los mensajes siguen el idioma de tu sistema, español o inglés; para elegirlo, usa `FTM_LANG=es` o `FTM_LANG=en`. Para ver todas las opciones: `python3 atlas.py --help`.
 
 ## Privacidad
 
-- **Todo corre en tu computadora.** Construir el atlas no se conecta a internet. Las únicas conexiones son dos pasos que tú eliges:
+- **Todo corre en tu computadora**, en la terminal o en la versión del navegador, que descarga el programa pero nunca sube tu archivo. Construir el atlas no se conecta a internet. Las únicas conexiones son dos pasos que tú eliges:
   - la descarga de FamilySearch;
   - `ubicar`, que manda a OpenStreetMap **solo el texto de los lugares**, como «Cerralvo, Nuevo León, México». Nunca manda nombres de personas ni fechas. Siempre pregunta antes.
 - **Las personas vivas se ocultan por defecto.** Se considera viva a quien no tiene registro de muerte y nació hace menos de 100 años. En la página aparece como «tu madre» o «tu abuelo», sin nombre, con la década en lugar del año y el estado en lugar del pueblo.
@@ -149,9 +161,9 @@ atlas/           el programa (Python, sin dependencias)
 descargar/       descarga desde FamilySearch
 ejemplos/        familia ficticia y archivos de ejemplo
 guides/          cómo obtener tus datos (en español e inglés)
-herramientas/    regenerar la demo y el mapa base
+herramientas/    regenerar la demo, el mapa base y el paquete del navegador
 pruebas/         pruebas automáticas
-docs/            la demo publicada
+docs/            el sitio publicado: demos, make/ (la versión en el navegador) y guide/
 ```
 
 ## Contribuir
@@ -162,7 +174,7 @@ Tu ayuda sirve sobre todo en tres frentes:
 - **Sucesos** de tu país, en [atlas/recursos/eventos.json](atlas/recursos/eventos.json).
 - **Fechas de fundación** de ciudades, en [atlas/recursos/fundaciones.csv](atlas/recursos/fundaciones.csv).
 
-Antes de proponer un cambio, corre `python3 -m unittest discover pruebas`. Nunca incluyas árboles de personas reales en el repositorio: para probar, usa la familia ficticia (`herramientas/generar_demo.py`).
+Antes de proponer un cambio, corre `python3 -m unittest discover pruebas`. Si cambiaste algo en `atlas/`, corre también `python3 herramientas/construir_web.py` para que la versión del navegador use el mismo código. Nunca incluyas árboles de personas reales en el repositorio: para probar, usa la familia ficticia (`herramientas/generar_demo.py`).
 
 ## Créditos y licencia
 

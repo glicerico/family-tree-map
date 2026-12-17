@@ -8,6 +8,8 @@ Each dot is an ancestor alive in that year. Each line joins a parent's birthplac
 
 **[See the live demo with a fictional family →](https://glicerico.github.io/family-tree-map/en.html)** ([en español](https://glicerico.github.io/family-tree-map/)). It is also in `docs/` once you download the repository.
 
+**[Make your own map in your browser →](https://glicerico.github.io/family-tree-map/make/)** Nothing to install, and your file never leaves your computer.
+
 Besides the map, your atlas includes:
 
 - **Your family's story, century by century:** how many were born, where, and which borders they crossed.
@@ -28,11 +30,21 @@ Besides the map, your atlas includes:
   - people with no sources.
 - **Colonial *casta* labels explained**, if your records have them.
 
-Everything ends up in **one self-contained HTML file** that works offline, and that you can keep or send to your family. The page can be generated in English or Spanish.
+Everything ends up in **one self-contained HTML file** that works offline, and that you can keep or send to your family. A **Save video** button records the animation as an MP4 to share on WhatsApp or social media. The page can be generated in English or Spanish.
 
 ---
 
-## The easy way: ask your AI agent
+## The easiest way: in your browser
+
+1. Export your tree as a GEDCOM file. The [step-by-step guide](https://glicerico.github.io/family-tree-map/guide/?lang=en) covers FamilySearch, Ancestry, MyHeritage, Findmypast, Geni and desktop programs.
+2. Open **[Make your map](https://glicerico.github.io/family-tree-map/make/)** and drop the file on it.
+3. Check who goes at the centre, let it place your towns on the map if your file has no coordinates, and click **Make my map**.
+
+The page runs this same program inside your browser ([Pyodide](https://pyodide.org)): your file is never uploaded anywhere. The only thing that leaves your computer, and only if you allow it, is the text of each place, sent to OpenStreetMap to find its coordinates.
+
+---
+
+## With an AI agent
 
 If you use a coding agent (Claude Code, Codex, Cursor, Gemini CLI, Copilot or another), you don't need to read further.
 
@@ -98,7 +110,7 @@ It finds the ancestors whose parents are missing, downloads 6 more generations a
 | `--raiz ID` | The central person: `@I12@`, a FamilySearch ID (`fs:KWZQ-123`) or part of their name. To find it: `python3 atlas.py people FILE --buscar Name`. |
 | `--familia "Smith Jones"` | Family name(s) for the header |
 | `--titulo`, `--subtitulo` | Your own title and subtitle instead of the automatic ones |
-| `--idioma en` | English page; `es` (the default) for Spanish |
+| `--idioma en` | Page language, `en` or `es`. By default, your system's language. |
 | `--destacados file.txt` | People to feature, each with your note, the chain that links you to them and its weakest link. See [ejemplos/destacados_ficticios.txt](ejemplos/destacados_ficticios.txt). |
 | `--regiones file.json` | Group states or countries into your own historical regions. See [ejemplos/regiones_ejemplo.json](ejemplos/regiones_ejemplo.json). |
 | `--max-regiones N` | How many regions get their own colour, 2 to 7 |
@@ -113,11 +125,11 @@ Other commands:
 - `places`: lists the places without coordinates in `lugares.csv`, so you can fill them in by hand.
 - `geocode`: looks those places up on OpenStreetMap.
 
-Every command also has a Spanish name (`construir`, `revisar`, `personas`, `frontera`, `lugares`, `ubicar`). The program's messages are in Spanish. For the full list of options: `python3 atlas.py --help`.
+Every command also has a Spanish name (`construir`, `revisar`, `personas`, `frontera`, `lugares`, `ubicar`). Messages follow your system's language, English or Spanish; set `FTM_LANG=es` or `FTM_LANG=en` to choose. For the full list of options: `python3 atlas.py --help`.
 
 ## Privacy
 
-- **Everything runs on your computer.** Building the atlas never connects to the internet. The only connections are two steps you choose:
+- **Everything runs on your computer**, in the terminal or in the browser version, which downloads the program but never uploads your file. Building the atlas never connects to the internet. The only connections are two steps you choose:
   - the FamilySearch download;
   - `geocode`, which sends OpenStreetMap **only the text of each place**, like "Cerralvo, Nuevo León, México". It never sends names or dates, and it always asks first.
 - **Living people are hidden by default.** Anyone with no death record who was born less than 100 years ago counts as living. On the page they appear as "your mother" or "your grandfather", with no name, the decade instead of the year, and the state instead of the town.
@@ -149,9 +161,9 @@ atlas/           the program (Python, no dependencies)
 descargar/       FamilySearch download
 ejemplos/        fictional family and example files
 guides/          how to get your data
-herramientas/    regenerate the demo and the base map
+herramientas/    regenerate the demo, the base map and the browser bundle
 pruebas/         automated tests
-docs/            the published demo
+docs/            the published site: demos, make/ (the browser version) and guide/
 ```
 
 The code and its comments are in Spanish; the documentation is in English and Spanish.
@@ -164,7 +176,7 @@ The most useful contributions:
 - **Historical events** for your country, in [atlas/recursos/eventos.json](atlas/recursos/eventos.json).
 - **Town founding dates**, in [atlas/recursos/fundaciones.csv](atlas/recursos/fundaciones.csv).
 
-Before you open a pull request, run `python3 -m unittest discover pruebas`. Never add trees of real people to the repository: to test, use the fictional family (`herramientas/generar_demo.py`).
+Before you open a pull request, run `python3 -m unittest discover pruebas`. If you changed anything in `atlas/`, also run `python3 herramientas/construir_web.py` so the browser version gets the same code. Never add trees of real people to the repository: to test, use the fictional family (`herramientas/generar_demo.py`).
 
 ## Credits and licence
 

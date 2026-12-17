@@ -14,6 +14,8 @@ frontera*.txt
 !atlas/plantilla/index.html
 !docs/index.html
 !docs/en.html
+!docs/make/index.html
+!docs/guide/index.html
 
 # Entornos y caché
 .venv/

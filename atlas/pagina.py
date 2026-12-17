@@ -10,6 +10,7 @@ AQUI = os.path.dirname(__file__)
 VERSION = "1.0.0"
 # Dirección pública del repositorio, para el enlace al pie de cada atlas (vacía: sin enlace).
 REPO_URL = "https://github.com/glicerico/family-tree-map"
+HAZ_EL_TUYO = "https://glicerico.github.io/family-tree-map/make/"
 
 
 def _leer(*partes):
@@ -39,7 +40,7 @@ def mapa_para(personas, hogar):
 
 
 def generar(meta, personas, resumen, ruta_salida):
-    meta = dict(meta, version=VERSION, repo=REPO_URL)
+    meta = dict(meta, version=VERSION, repo=REPO_URL, crear=HAZ_EL_TUYO)
     datos = {"meta": meta, "personas": personas, "resumen": resumen, "mapa": mapa_para(personas, meta.get("hogar"))}
     if any(x.get("t") in ("casta", "calidad", "origen") for p in personas for x in p.get("x", [])):
         todas = leer_json(os.path.join(RECURSOS, "castas.json"))

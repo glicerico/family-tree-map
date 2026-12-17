@@ -92,53 +92,96 @@ def _km(a, b):
     return math.dist(a, (b[0], (b[1] - a[1]) * math.cos(math.radians(a[0])) + a[1])) * 111
 
 
+def consultas(lugar, mundo):
+    """Las consultas a Nominatim para un lugar, de la más probable a la menos (como máximo tres)."""
+    paises, estado, _ = mundo.leer_texto(lugar)
+    partes = [p.strip() for p in lugar.split(",") if p.strip()]
+    codigos = ",".join(p.lower() for p in (paises or [])[:10])
+    out = []
+    if partes and paises:
+        # versión moderna: «Monterrey, Nuevo Reino de León, Nueva España» -> «Monterrey, Nuevo León, México»
+        moderno = [partes[0]] + ([mundo.nombre_de_estado(estado)] if estado else []) + [mundo.nombre_de_pais(paises[0])]
+        out.append({"q": ", ".join(moderno), "countrycodes": codigos})
+    out.append({"q": lugar})
+    sin_prefijo = PREFIJO_COLONIAL.sub("", partes[0]) if partes else ""
+    if partes and sin_prefijo != partes[0] and paises:
+        out.append({"q": ", ".join([sin_prefijo] + ([mundo.nombre_de_estado(estado)] if estado else [])
+                                   + [mundo.nombre_de_pais(paises[0])]), "countrycodes": codigos})
+    return out
+
+
+def evaluar(resultados, lugar, mundo, cerca=None):
+    """Elige entre las respuestas de UNA consulta.
+
+    -> ("ok", punto): el lugar está resuelto; ("reserva", punto): cae fuera del estado que nombra el
+    texto, se usa solo si ninguna otra consulta da algo mejor; None: nada sirve.
+    punto = (lat, lon, nombre)
+    """
+    paises, estado, _ = mundo.leer_texto(lugar)
+    partes = [p.strip() for p in lugar.split(",") if p.strip()]
+    validos, reserva = [], None
+    for r in resultados:
+        tipo = r.get("addresstype") or r.get("type")
+        cc = (r.get("address") or {}).get("country_code", "").upper()
+        if tipo not in SIRVE:
+            continue
+        if paises and cc and cc not in paises:
+            continue
+        punto = (round(float(r["lat"]), 5), round(float(r["lon"]), 5), r.get("name") or partes[0])
+        if estado:  # si el texto nombra un estado, se prefiere un resultado dentro de él
+            est = mundo.estado_en(punto[0], punto[1], mundo.estado[estado]["p"])
+            if est and est != estado:
+                reserva = reserva or punto
+                continue
+        validos.append(punto)
+    if validos:
+        if not cerca:
+            return ("ok", validos[0])
+        mejor = min(validos, key=lambda pt: _km(cerca[:2], pt))
+        if _km(cerca[:2], mejor) <= cerca[2]:
+            return ("ok", mejor)
+        return None  # un homónimo lejano: mejor dejarlo sin ubicar que ponerlo en otra región
+    return ("reserva", reserva) if reserva else None
+
+
 def buscar(lugar, mundo, idioma="es", contacto=None, pausa=1.1, cerca=None):
     """-> (lat, lon, nombre) o None. Hace como máximo tres consultas.
 
     cerca: (lat, lon, radio_km) de los lugares con la misma «cola» de texto: entre homónimos gana el más
     cercano, y si ninguno cae dentro del radio el lugar se deja sin ubicar.
     """
-    paises, estado, _ = mundo.leer_texto(lugar)
-    partes = [p.strip() for p in lugar.split(",") if p.strip()]
-    consultas = []
-    if partes and paises:
-        # versión moderna: «Monterrey, Nuevo Reino de León, Nueva España» -> «Monterrey, Nuevo León, México»
-        moderno = [partes[0]]
-        if estado:
-            moderno.append(mundo.nombre_de_estado(estado))
-        moderno.append(mundo.nombre_de_pais(paises[0]))
-        consultas.append({"q": ", ".join(moderno), "countrycodes": ",".join(p.lower() for p in paises[:10])})
-    consultas.append({"q": lugar})
-    sin_prefijo = PREFIJO_COLONIAL.sub("", partes[0]) if partes else ""
-    if partes and sin_prefijo != partes[0] and paises:
-        consultas.append({"q": ", ".join([sin_prefijo] + ([mundo.nombre_de_estado(estado)] if estado else [])
-                                         + [mundo.nombre_de_pais(paises[0])]),
-                          "countrycodes": ",".join(p.lower() for p in paises[:10])})
     reserva = None
-    for i, params in enumerate(consultas):
+    for i, params in enumerate(consultas(lugar, mundo)):
         if i:
             time.sleep(pausa)
-        validos = []
-        for r in _consultar(params, idioma, contacto):
-            tipo = r.get("addresstype") or r.get("type")
-            cc = (r.get("address") or {}).get("country_code", "").upper()
-            if tipo not in SIRVE:
-                continue
-            if paises and cc and cc not in paises:
-                continue
-            nombre = r.get("name") or partes[0]
-            punto = (round(float(r["lat"]), 5), round(float(r["lon"]), 5), nombre)
-            if estado:  # si el texto nombra un estado, se prefiere un resultado dentro de él
-                est = mundo.estado_en(punto[0], punto[1], mundo.estado[estado]["p"])
-                if est and est != estado:
-                    reserva = reserva or punto
-                    continue
-            validos.append(punto)
-        if validos:
-            if not cerca:
-                return validos[0]
-            mejor = min(validos, key=lambda pt: _km(cerca[:2], pt))
-            if _km(cerca[:2], mejor) <= cerca[2]:
-                return mejor
-            # un homónimo lejano: mejor dejarlo sin ubicar que ponerlo en otra región
+        r = evaluar(_consultar(params, idioma, contacto), lugar, mundo, cerca)
+        if r and r[0] == "ok":
+            return r[1]
+        if r:
+            reserva = reserva or r[1]
     return None if cerca else reserva
+
+
+class Contexto:
+    """Dónde están los lugares ya ubicados que comparten la «cola» del texto, para elegir entre homónimos."""
+
+    def __init__(self, personas, ids, mundo):
+        self.pts = {}
+        for x in ids:
+            for e in personas[x]["eventos"]:
+                if e.get("lugar") and cola(e["lugar"]):
+                    r = mundo.resolver(e["lugar"], e.get("lat"), e.get("lon"))
+                    if r["lat"] is not None and not r.get("aprox") and r.get("como") != "descartado":
+                        self.agregar(e["lugar"], r["lat"], r["lon"])
+
+    def agregar(self, lugar, lat, lon):
+        if cola(lugar):
+            self.pts.setdefault(cola(lugar), []).append((lat, lon))
+
+    def cerca(self, lugar):
+        pts = self.pts.get(cola(lugar) or "", [])
+        if len(pts) < 2:
+            return None
+        c = (sorted(p[0] for p in pts)[len(pts) // 2], sorted(p[1] for p in pts)[len(pts) // 2])
+        dist = sorted(_km(c, p) for p in pts)
+        return c + (max(250, 3 * dist[len(dist) // 2]),)

@@ -5,6 +5,7 @@ import math
 import re
 from collections import Counter, defaultdict
 
+from .textos import t
 from .geo import haversine, normal
 
 NIVEL = {"lugar": 0, "estado": 1, "pais": 2, None: 3}
@@ -541,7 +542,7 @@ def construir(personas, familias, raiz, mundo, opciones):
         if cand:
             destacados.append({"id": cand[0]["id"], "nota": nota})
         else:
-            print(f"  aviso: no encontré a «{criterio}» entre los ancestros (destacados)")
+            print(t(f"  aviso: no encontré a «{criterio}» entre los ancestros (destacados)", f"  warning: \"{criterio}\" is not among the ancestors (featured people)"))
 
     # ------------------------------------------------------------ sucesos históricos
     eventos_todos = opciones.get("eventos", {})

@@ -68,7 +68,19 @@ const chainList=ch=>`<details><summary>${tr(`Ver las ${ch.length-1} generaciones
 // ------------------------------------------------------------------ textos de portada
 const paisCuenta=d3.rollup(P.filter(p=>p.pa),v=>v.length,p=>p.pa);
 const totPa=d3.sum([...paisCuenta.values()]);
-const foraneo=[...paisCuenta].filter(([k])=>k!==M.hogar).sort((a,b)=>b[1]-a[1])[0];
+const foraneos=[...paisCuenta].filter(([k])=>k!==M.hogar).sort((a,b)=>b[1]-a[1]),foraneo=foraneos[0];
+// orígenes que merecen el titular: al menos 6 % de los ancestros y 40 % del principal; como máximo tres
+let origenes=foraneo?foraneos.filter(([,n])=>n/totPa>=.06&&n>=foraneo[1]*.4).slice(0,3).map(([k])=>k):[];
+// familias de muchos lados: los demás orígenes con peso (≥2 %) se cuentan en vez de callarlos
+const totFor=d3.sum(foraneos,d=>d[1]),cubierto=d3.sum(foraneos.filter(([k])=>origenes.includes(k)),d=>d[1]);
+let otrosPaises=cubierto>=.8*totFor?0:foraneos.filter(([k,n])=>!origenes.includes(k)&&n/totPa>=.02).length;
+if(otrosPaises&&origenes.length===3){origenes=origenes.slice(0,2);otrosPaises++}
+const nForaneos=foraneos.filter(([,n])=>n>=2).length;
+const muchosChicos=!origenes.length&&nForaneos>=3&&d3.sum(foraneos,d=>d[1])/totPa>=.15;
+// «the United States», «the Netherlands»: en inglés algunos países llevan artículo dentro de una frase
+const conThe=n=>{if(!n)return n;if(LANG==='en')return /^(United |Netherlands|Philippines|Dominican Republic|Czech Republic|Bahamas|Gambia|Central African|Democratic Republic|Republic of|Comoros|Maldives|Marshall Is|Solomon Is|Seychelles|Vatican|Falkland|Cayman|Virgin Is|Faroe)/.test(n)?'the '+n:n;
+ const art=/^(Reino Unido|Vaticano)/.test(n)?'el ':/^(Países Bajos|Emiratos)/.test(n)?'los ':/^República/.test(n)?'la ':'';return art+n};
+const contraer=t=>t.replace(/^De el /,'Del ').replace(/ a el /,' al ');
 const Y0=Math.max(1000,Math.floor((S.minby-12)/10)*10);
 const END=Math.min(NOW,(d3.max(P,p=>p.by)||NOW)+6);
 const MIGR=S.migr.filter(m=>!m.i),MIGI=S.migr.filter(m=>m.i);
@@ -77,7 +89,8 @@ function portada(){
  $('#marca').textContent=M.familia?tr(`Familia ${M.familia}`,`${M.familia} family`):tr('Atlas familiar','Family atlas');
  $('#kicker').textContent=M.subtitulo||(M.familia?tr(`Atlas de la familia ${M.familia}`,`The ${M.familia} family atlas`):tr('Atlas familiar','Family atlas'));
  let h=M.titulo;
- if(!h){if(foraneo&&M.hogar_n&&foraneo[1]/totPa>=.06)h=tr(`De ${place(foraneo[0])} a ${M.hogar_n}: ${fmt(N)} ancestros en ${S.maxg} generaciones`,`From ${place(foraneo[0])} to ${M.hogar_n}: ${fmt(N)} ancestors over ${S.maxg} generations`);
+ if(!h){if(muchosChicos&&M.hogar_n)h=tr(`De ${nForaneos} países a ${conThe(M.hogar_n)}: ${fmt(N)} ancestros en ${S.maxg} generaciones`,`From ${nForaneos} countries to ${conThe(M.hogar_n)}: ${fmt(N)} ancestors over ${S.maxg} generations`);
+  else if(origenes.length&&M.hogar_n){const de=lista(origenes.map(k=>conThe(place(k))).concat(otrosPaises?[otrosPaises===1?tr('otro país','one other country'):tr(`otros ${otrosPaises} países`,`${otrosPaises} other countries`)]:[]));h=tr(contraer(`De ${de} a ${conThe(M.hogar_n)}: ${fmt(N)} ancestros en ${S.maxg} generaciones`),`From ${de} to ${conThe(M.hogar_n)}: ${fmt(N)} ancestors over ${S.maxg} generations`)}
   else{const top=M.regiones[0];h=tr(`${fmt(N)} ancestros en ${S.maxg} generaciones${top&&top.n?`, con raíces en ${top.n}`:''}`,`${fmt(N)} ancestors over ${S.maxg} generations${top&&top.n?`, rooted in ${top.n}`:''}`)}}
  $('#h1').textContent=h;
  $('#lede').textContent=tr(`El más antiguo con fecha registrada nació en ${S.minby}. Cada punto es un ancestro vivo ese año; cada línea une el lugar donde nació un padre con el de su hijo. Arrastra el mapa, acércate y toca un punto para conocer a esa persona.`,
@@ -236,10 +249,61 @@ function buildAlive(){
 // ------------------------------------------------------------------ reproducción
 let last=0,raf=0;
 const rate=y=>(y<1450?40:y<1560?22:12)*speed;
-function tick(t){if(!playing)return;const dt=last?Math.min(.1,(t-last)/1000):0;last=t;year=Math.min(END,year+dt*rate(year));if(follow)sel.call(zoomB.transform,camT(year));if(year>=END)stop();draw();if(playing)raf=requestAnimationFrame(tick)}
+function tick(t){if(!playing)return;const dt=last?Math.min(.1,(t-last)/1000):0;last=t;year=Math.min(END,year+dt*rate(year));if(follow)sel.call(zoomB.transform,camT(year));if(year>=END)stop();draw();if(grab)grab.cuadro();if(playing)raf=requestAnimationFrame(tick)}
 function play(from){if(from!=null)year=from;else if(year>=END-1)year=Y0;playing=true;last=0;$('#play').textContent='❚❚';$('#play').setAttribute('aria-label',tr('Pausar','Pause'));sel.interrupt();raf=requestAnimationFrame(tick)}
-function stop(){playing=false;cancelAnimationFrame(raf);$('#play').textContent='▶';$('#play').setAttribute('aria-label',tr('Reproducir','Play'))}
+function stop(){if(grab)grab.fin();playing=false;cancelAnimationFrame(raf);$('#play').textContent='▶';$('#play').setAttribute('aria-label',tr('Reproducir','Play'))}
 $('#play').onclick=()=>playing?stop():play();
+
+// ------------------------------------------------------------------ guardar video
+// Graba la animación completa (cámara siguiendo la historia) en un lienzo 16:9 (o 9:16 en el teléfono) con el año,
+// el suceso y el nombre de la familia encima. MP4 donde el navegador lo sabe grabar (Chrome/Edge recientes, Safari),
+// WebM en los demás. Todo ocurre en el navegador: el video no se sube a ningún lado.
+let grab=null;
+function formatoVideo(){for(const t of['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'])if(MediaRecorder.isTypeSupported(t))return t;return ''}
+function notaVideo(html){const n=$('#video-nota');n.innerHTML=html;n.hidden=!html}
+$('#video').onclick=()=>{
+ if(grab){grab.cancelar();return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return notaVideo(tr('Este navegador no sabe grabar video. Prueba con Chrome, Edge, Firefox o Safari actualizados.','This browser cannot record video. Try an up-to-date Chrome, Edge, Firefox or Safari.'));
+ const tipo=formatoVideo(),vertical=W/H<.9,VW=vertical?720:1280,VH=vertical?1280:720;
+ const rc=document.createElement('canvas');rc.width=VW;rc.height=VH;const g=rc.getContext('2d');
+ const rec=new MediaRecorder(rc.captureStream(30),{mimeType:tipo||undefined,videoBitsPerSecond:6e6}),trozos=[];
+ rec.ondataavailable=e=>{if(e.data.size)trozos.push(e.data)};
+ const antes={speed,follow,rastro};let cancelado=false,cola=0;
+ const titulo=M.familia?tr(`Familia ${M.familia}`,`The ${M.familia} family`):tr('Atlas familiar','Family atlas');
+ function cuadro(){
+  g.fillStyle='#070d18';g.fillRect(0,0,VW,VH);
+  const s=Math.min(VW/cv.width,VH/cv.height),w=cv.width*s,h=cv.height*s;g.drawImage(cv,(VW-w)/2,(VH-h)/2,w,h);
+  const m=vertical?40:48,grande=vertical?120:104;
+  const fundido=(y0,y1,a0,a1)=>{const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,`rgba(7,13,24,${a0})`);gr.addColorStop(1,`rgba(7,13,24,${a1})`);g.fillStyle=gr;g.fillRect(0,Math.min(y0,y1),VW,Math.abs(y1-y0))};
+  fundido(0,m+grande+80,.8,0);
+  g.fillStyle='#f2ede4';g.font=`300 ${grande}px Fraunces, Georgia, serif`;g.textBaseline='top';g.fillText(String(Math.floor(year)),m,m-8);
+  const ev=M.sucesos.filter(e=>e[0]<=year&&year-e[0]<25).pop();
+  g.font='500 22px "Hanken Grotesk", system-ui, sans-serif';g.fillStyle='#a9b4c3';
+  if(ev){let t=ev[1];while(g.measureText(t).width>VW-2*m&&t.length>8)t=t.slice(0,-2);g.fillText(t===ev[1]?t:t+'…',m,m+grande+8)}
+  fundido(VH-120,VH,0,.85);
+  g.fillStyle='#f2ede4';g.font='400 30px Fraunces, Georgia, serif';g.textBaseline='middle';g.fillText(titulo,m,VH-37);
+  g.font='500 18px "Hanken Grotesk", system-ui, sans-serif';g.fillStyle='#728099';g.textAlign='right';g.fillText('Family Tree Map',VW-m,VH-37);g.textAlign='left';
+  $('#video').textContent=tr(`Grabando… ${Math.round(100*(year-Y0)/(END-Y0))} % · detener`,`Recording… ${Math.round(100*(year-Y0)/(END-Y0))}% · stop`);
+ }
+ function terminar(){
+  clearInterval(cola);speed=antes.speed;rastro=antes.rastro;setFollow(antes.follow);grab=null;
+  $('#video').textContent=tr('Guardar video','Save video');
+  rec.onstop=()=>{
+   if(cancelado)return notaVideo('');
+   const tipoReal=(rec.mimeType||tipo||'video/webm').split(';')[0],ext=tipoReal.includes('mp4')?'mp4':'webm';
+   const url=URL.createObjectURL(new Blob(trozos,{type:tipoReal}));
+   const a=document.createElement('a');a.href=url;a.download=`atlas-${(M.familia||'familia').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')}.${ext}`;document.body.append(a);a.click();a.remove();
+   notaVideo(tr(`Listo: se descargó <a href="${url}" download="${a.download}">${a.download}</a>.`,`Done: <a href="${url}" download="${a.download}">${a.download}</a> was downloaded.`)+(ext==='webm'?' '+tr('Está en formato WebM: si WhatsApp no lo acepta, grábalo desde Chrome, Edge o Safari actualizados, que guardan MP4.','It is in WebM format: if WhatsApp refuses it, record it from an up-to-date Chrome, Edge or Safari, which save MP4.'):''));
+  };
+  rec.stop();
+ }
+ grab={cuadro,
+  fin(){if(!grab||cola)return;let n=0;cola=setInterval(()=>{cuadro();if(++n>=60)terminar()},33)}, // dos segundos quietos al final
+  cancelar(){cancelado=true;grab.fin=()=>{};stop();terminar()}};
+ notaVideo(tr('Grabando la animación completa (unos 30 segundos). Deja esta pestaña a la vista hasta que termine.','Recording the whole animation (about 30 seconds). Keep this tab visible until it finishes.'));
+ speed=1.5;rastro=false;setFollow(true);year=Y0;sel.call(zoomB.transform,camT(Y0));draw();
+ rec.start(1000);cuadro();play(Y0);
+};
 $('#seguir').onchange=e=>{setFollow(e.target.checked);if(follow)go(camT(year),600)};
 $('#rastro').onchange=e=>{rastro=e.target.checked;req()};
 for(const v of[1,2,4])$('#v'+v).onclick=()=>{speed=v;[1,2,4].forEach(x=>$('#v'+x).setAttribute('aria-pressed',x===v))};
@@ -310,7 +374,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.buscar'))$('#qres')
 // ------------------------------------------------------------------ capítulos por siglo
 function regionBar(ps,h=12){const c=d3.rollup(ps,v=>v.length,p=>p.rg),t=ps.length||1;return`<div class="bar" style="height:${h}px;background:none">${RGORD.filter(k=>c.get(k)).map(k=>`<i style="width:${c.get(k)/t*100}%;background:${rgc(k)}" title="${esc(RG[k].n)}: ${c.get(k)}"></i>`).join('')}</div>`}
 function topRegions(ps,n=3){const c=d3.rollup(ps,v=>v.length,p=>p.rg),t=ps.length;return[...c].filter(([k])=>k!=='sl').sort((a,b)=>b[1]-a[1]).slice(0,n).filter(([,v])=>v/t>=.08).map(([k,v])=>`<span class="chip"><span class="dot" style="background:${rgc(k)}"></span>${esc(RG[k].n)} ${Math.round(v/t*100)}%</span>`).join(' ')}
-function lista(a){a=a.filter(Boolean);return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+tr(' y ',' and ')+a[a.length-1]}
+function lista(a){a=a.filter(Boolean);if(a.length<2)return a[0]||'';const u=a[a.length-1];return a.slice(0,-1).join(', ')+tr(/^h?i(?![aeou])/i.test(u)?' e ':' y ',' and ')+u}
 function buildCaps(){
  const c0=Math.floor(Y0/100),c1=Math.floor(END/100),out=[];
  for(let c=c0;c<=c1;c++){const ps=P.filter(p=>p.by>=c*100&&p.by<c*100+100);if(ps.length<2)continue;
@@ -477,7 +541,9 @@ function buildPistas(){
  $('#m-datos').innerHTML=tr(`<b>Datos.</b> ${fmt(N)} ancestros directos tomados de un archivo GEDCOM${M.programa?` (${esc(M.programa)})`:''}, procesado el ${esc(fecha)}.`,`<b>Data.</b> ${fmt(N)} direct ancestors taken from a GEDCOM file${M.programa?` (${esc(M.programa)})`:''}, processed on ${esc(fecha)}.`);
  $('#m-lugares').innerHTML=tr(`<b>Lugares.</b> Se usan las coordenadas del archivo cuando coinciden con el texto del lugar; ${fmt(S.correcciones.length)} se corrigieron o descartaron. Los lugares registrados solo con estado o país se dibujan como círculos huecos y no generan líneas.`,`<b>Places.</b> The file's coordinates are used when they match the place text; ${fmt(S.correcciones.length)} were corrected or dropped. Places recorded only to state or country level are drawn as hollow circles and draw no lines.`);
  $('#m-vivos').innerHTML=M.vivos==='ocultar'?tr('<b>Personas vivas.</b> Sus nombres, fechas exactas y lugares precisos no se incluyen en esta página.','<b>Living people.</b> Their names, exact dates and precise places are not included in this page.'):tr('<b>Personas vivas.</b> Esta página incluye nombres y fechas de personas vivas. Compártela solo con su permiso.','<b>Living people.</b> This page includes names and dates of living people. Share it only with their permission.');
- $('#m-pie').innerHTML=tr(`Hecho con ${M.repo?`<a href="${esc(M.repo)}">Family Tree Map</a>`:'Family Tree Map'} ${esc(M.version||'')}. Mapa base: Natural Earth (dominio público). Gráficas: D3.`,`Made with ${M.repo?`<a href="${esc(M.repo)}">Family Tree Map</a>`:'Family Tree Map'} ${esc(M.version||'')}. Base map: Natural Earth (public domain). Charts: D3.`)}
+ $('#m-pie').innerHTML=tr(`Hecho con ${M.repo?`<a href="${esc(M.repo)}">Family Tree Map</a>`:'Family Tree Map'} ${esc(M.version||'')}. Mapa base: Natural Earth (dominio público). Gráficas: D3.`,`Made with ${M.repo?`<a href="${esc(M.repo)}">Family Tree Map</a>`:'Family Tree Map'} ${esc(M.version||'')}. Base map: Natural Earth (public domain). Charts: D3.`);
+ if(M.cta&&M.crear){const a=document.createElement('a');a.className='cta-top';a.href=M.crear;a.innerHTML=tr('<span class="largo">Haz el de tu familia</span><span class="corto">Haz el tuyo</span> <span aria-hidden="true">→</span>','<span class="largo">Make your family\'s map</span><span class="corto">Make yours</span> <span aria-hidden="true">→</span>');document.querySelector('.top').append(a)}
+ if(M.crear)$('#m-pie').insertAdjacentHTML('beforeend',' '+tr(`¿Quieres el mapa de tu familia? <a href="${esc(M.crear)}">Hazlo gratis en tu navegador</a>.`,`Want a map of your own family? <a href="${esc(M.crear)}">Make it free in your browser</a>.`))}
 
 // ------------------------------------------------------------------ arranque
 function seguro(f){try{f()}catch(e){console.error(e)}}

@@ -111,6 +111,10 @@ class _Poligonos:
 
 
 # ---------------------------------------------------------------- mundo
+# nombres en inglés más naturales en una frase que los de Natural Earth
+CORTO_EN = {"US": "United States", "CZ": "Czechia", "DO": "Dominican Republic", "CD": "DR Congo"}
+
+
 class Mundo:
     def __init__(self, idioma="es", correcciones_usuario=None):
         self.idioma = idioma
@@ -121,7 +125,7 @@ class Mundo:
         with open(os.path.join(RECURSOS, "paises.csv"), encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
                 iso = r["id"]
-                self.pais.setdefault(iso, {"es": r["NAME_ES"] or r["NAME"], "en": r["NAME_EN"] or r["NAME"],
+                self.pais.setdefault(iso, {"es": r["NAME_ES"] or r["NAME"], "en": CORTO_EN.get(iso) or r["NAME_EN"] or r["NAME"],
                                            "lat": float(r["lat"] or 0), "lon": float(r["lon"] or 0),
                                            "cont": r["CONTINENT"]})
                 for k in ("NAME", "NAME_LONG", "ADMIN", "FORMAL_EN", "NAME_ES", "NAME_EN", "NAME_PT",
@@ -185,6 +189,11 @@ class Mundo:
                     except (TypeError, ValueError):
                         continue
                     self.correcciones.append((rx, la, lo, r.get("nombre") or patron))
+        self._cache = {}
+
+    def agregar_lugar(self, lugar, lat, lon, nombre=None):
+        """Coordenada propia para un lugar (texto exacto), como una fila de lugares.csv."""
+        self.correcciones.append((re.compile("^" + re.escape(normal(lugar)) + "$"), float(lat), float(lon), nombre or lugar))
         self._cache = {}
 
     # -------------------------------------------------------------- nombres

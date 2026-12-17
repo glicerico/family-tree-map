@@ -180,7 +180,7 @@ class Demo(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.html = os.path.join(cls.tmp.name, "demo.html")
         cls.json = os.path.join(cls.tmp.name, "datos")
-        _silencio(principal, ["construir", DEMO, "-o", cls.html, "--json", cls.json,
+        _silencio(principal, ["construir", DEMO, "-o", cls.html, "--json", cls.json, "--idioma", "es",
                               "--destacados", os.path.join(RAIZ, "ejemplos", "destacados_ficticios.txt"),
                               "--lugares", os.path.join(cls.tmp.name, "no_existe.csv")])
         with open(cls.html, encoding="utf-8") as fh:
@@ -242,6 +242,93 @@ class Descarga(unittest.TestCase):
         self.assertEqual(r.returncode, 3)
         self.assertIn("terminal", r.stderr)
         self.assertFalse(os.path.exists(os.path.join(RAIZ, ".venv-descarga", "nunca")))
+
+
+
+class Mensajes(unittest.TestCase):
+    def _correr(self, idioma, *args):
+        env = dict(os.environ, FTM_LANG=idioma)
+        return subprocess.run([sys.executable, os.path.join(RAIZ, "atlas.py"), *args], capture_output=True, text=True, env=env)
+
+    def test_idioma_del_sistema(self):
+        es = self._correr("es", "personas", DEMO, "--buscar", "Lucía Robles")
+        en = self._correr("en", "people", DEMO, "--buscar", "Lucía Robles")
+        self.assertIn("personas", es.stdout)
+        self.assertIn("people", en.stdout)
+        self.assertIn("Root:", en.stdout)
+
+    def test_ayuda_en_ingles(self):
+        r = self._correr("en", "build", "--help")
+        self.assertIn("builds the atlas HTML page", self._correr("en", "--help").stdout)
+        self.assertIn("root person", r.stdout)
+
+
+class Web(unittest.TestCase):
+    """atlas/web.py: el puente que usa la versión en el navegador (docs/make/)."""
+
+    @classmethod
+    def setUpClass(cls):
+        from atlas import web
+        cls.web = web
+        cls.tmp = tempfile.TemporaryDirectory()
+        web.ENTRADA = os.path.join(cls.tmp.name, "entrada")
+        web.ARBOL = os.path.join(cls.tmp.name, "arbol.ged")
+        web.SALIDA = os.path.join(cls.tmp.name, "atlas.html")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _subir(self, datos, nombre):
+        with open(self.web.ENTRADA, "wb") as fh:
+            fh.write(datos)
+        return json.loads(self.web.cargar(nombre))
+
+    def test_flujo_completo(self):
+        r = json.loads(self.web.cargar("", True))
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["raiz"]["nombre"], "Lucía Robles Ferrer")
+        a = json.loads(self.web.analizar(r["raiz"]["id"], "en"))
+        self.assertGreater(a["ancestros"], 1000)
+        self.assertIn("Spain", a["paises"])
+        hits = json.loads(self.web.buscar_personas("lucia robles"))["lista"]
+        self.assertEqual(hits[0]["id"], r["raiz"]["id"])
+        c = json.loads(self.web.construir(json.dumps({"idioma": "en", "familia": "Robles"})))
+        self.assertTrue(c["ok"], c)
+        with open(self.web.SALIDA, encoding="utf-8") as fh:
+            self.assertIn('<html lang="en"', fh.read(2000))
+
+    def test_ubicar_paso_a_paso(self):
+        json.loads(self.web.cargar("", True))
+        lugar = "Cerralvo, Nuevo León, México"
+        q = json.loads(self.web.consultas(lugar))["consultas"]
+        self.assertEqual(q[0]["countrycodes"], "mx")
+        falso = [{"lat": "26.09", "lon": "-99.62", "name": "Cerralvo", "addresstype": "town", "address": {"country_code": "mx"}}]
+        ev = json.loads(self.web.evaluar(lugar, json.dumps(falso), ""))
+        self.assertEqual(ev["estado"], "ok")
+        self.assertTrue(json.loads(self.web.registrar(lugar, 26.09, -99.62, "Cerralvo"))["ok"])
+        self.assertIn("Cerralvo", json.loads(self.web.lugares_csv())["csv"])
+
+    def test_archivos_equivocados(self):
+        import zipfile
+        self.assertEqual(self._subir(b"%PDF-1.4 algo", "arbol.pdf")["error"], "no_gedcom")
+        self.assertEqual(self._subir(b"%PDF-1.4 algo", "arbol.pdf")["detalle"], "pdf")
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("leeme.txt", "hola")
+        self.assertEqual(self._subir(buf.getvalue(), "arbol.zip")["error"], "zip_sin_ged")
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.write(DEMO, "export/Arbol.GED")
+        self.assertGreater(self._subir(buf.getvalue(), "arbol.zip")["personas"], 1000)
+        with open(DEMO, "rb") as fh:
+            utf16 = fh.read().decode("utf-8").encode("utf-16")
+        self.assertTrue(self._subir(utf16, "arbol.ged")["ok"])
+
+    def test_zip_web_al_dia(self):
+        r = subprocess.run([sys.executable, os.path.join(RAIZ, "herramientas", "construir_web.py"), "--revisar"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
 
 
 if __name__ == "__main__":

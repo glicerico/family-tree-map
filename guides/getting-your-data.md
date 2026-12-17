@@ -2,6 +2,8 @@
 
 *En español: [obtener-tus-datos.md](obtener-tus-datos.md).*
 
+**Prefer pictures?** The same steps, laid out visually: [glicerico.github.io/family-tree-map/guide](https://glicerico.github.io/family-tree-map/guide/?lang=en). Once you have the file you can also skip the terminal and [make your map in the browser](https://glicerico.github.io/family-tree-map/make/).
+
 GEDCOM (`.ged`) is the standard format for exchanging family trees. Save yours as `mis_datos/arbol.ged` inside this folder; `mis_datos/` is never uploaded to git.
 
 Then run `python3 atlas.py check mis_datos/arbol.ged`. If it says coordinates are missing, go to [Places without coordinates](#places-without-coordinates).
@@ -27,7 +29,7 @@ python3 descargar/familysearch.py          # Windows: py descargar\familysearch.
 The script does this:
 
 1. Creates a separate environment and installs getmyancestors 1.2.0.
-2. Asks how many generations you want (the prompts are in Spanish; just type a number).
+2. Asks how many generations you want (just type a number).
 3. Lets getmyancestors ask for your username and password directly; they are not saved.
 
 The download goes gently, about 3 requests per second. With 10 generations it takes 5 to 40 minutes.

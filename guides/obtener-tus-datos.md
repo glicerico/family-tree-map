@@ -2,6 +2,8 @@
 
 *In English: [getting-your-data.md](getting-your-data.md).*
 
+**¿Prefieres verlo?** Los mismos pasos, en formato visual: [glicerico.github.io/family-tree-map/guide](https://glicerico.github.io/family-tree-map/guide/?lang=es). Con el archivo en mano también puedes saltarte la terminal y [hacer tu mapa en el navegador](https://glicerico.github.io/family-tree-map/make/).
+
 GEDCOM (`.ged`) es el formato estándar para intercambiar árboles genealógicos. Guárdalo como `mis_datos/arbol.ged` dentro de esta carpeta; `mis_datos/` nunca se sube a git.
 
 Después corre `python3 atlas.py revisar mis_datos/arbol.ged`. Si dice que faltan coordenadas, pasa a [Lugares sin coordenadas](#lugares-sin-coordenadas).

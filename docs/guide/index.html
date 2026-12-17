@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Tree Map · Cómo sacar tu árbol en GEDCOM</title>
+<meta name="description" content="Step by step: how to export your family tree as a GEDCOM file from FamilySearch, Ancestry, MyHeritage, Findmypast, Geni and desktop genealogy programs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b1220'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%238fc8ff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--bg2:#0f1828;--card:#141f33;--card2:#1a2740;--edge:#2a3d5c;--ink:#f2ede4;--mut:#a9b4c3;--dim:#728099;--sky:#8fc8ff;--ok:#7fd6a6;--warn:#f2c46d;
+--serif:"Fraunces",Georgia,serif;--sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html[lang=es] body [lang=en],html[lang=en] body [lang=es]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--sky)}
+h1,h2{font-family:var(--serif);font-weight:300;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,5vw,52px);max-width:20ch}
+h2{font-size:clamp(26px,3.2vw,32px)}
+h3{font-size:18px;margin:22px 0 6px}
+p{margin:.55em 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,16px);border-bottom:1px solid #1c2a42}
+.marca{font-family:var(--serif);font-size:21px;color:var(--ink);text-decoration:none}
+.idiomas button{background:none;border:1px solid transparent;border-radius:999px;padding:6px 12px;color:var(--mut);cursor:pointer;min-height:40px;font:inherit}
+.idiomas button[aria-pressed=true]{border-color:var(--edge);color:var(--ink);background:var(--card)}
+main{max-width:860px;margin:0 auto;padding:0 max(5vw,16px) 80px}
+.hero{padding:52px 0 18px}
+.lede{font-size:19px;color:var(--mut);max-width:60ch}
+.indice{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.indice a{border:1px solid var(--edge);background:var(--card);border-radius:999px;padding:8px 16px;text-decoration:none;color:var(--ink);font-size:15px}
+.fuente{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:26px clamp(18px,4vw,34px);margin-top:22px;scroll-margin-top:16px}
+.etiqueta{display:inline-block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:999px;margin-left:8px;vertical-align:middle;font-family:var(--sans);font-weight:600}
+.facil{background:#173326;color:var(--ok)}.media{background:#33291a;color:var(--warn)}
+ol.pasos{list-style:none;counter-reset:p;padding:0;margin:14px 0 0}
+ol.pasos>li{counter-increment:p;position:relative;padding:0 0 18px 46px}
+ol.pasos>li::before{content:counter(p);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;background:var(--card2);border:1px solid var(--edge);display:grid;place-items:center;font-weight:600;font-size:15px}
+ol.pasos>li:not(:last-child)::after{content:"";position:absolute;left:15.5px;top:34px;bottom:4px;width:1px;background:var(--edge)}
+.ruta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.ruta b{font-weight:600;font-size:15px;background:var(--bg2);border:1px solid var(--edge);border-radius:8px;padding:4px 10px;box-shadow:0 2px 0 #0a111d}
+.ruta i{color:var(--dim);font-style:normal}
+.nota{border-left:3px solid var(--warn);background:#1d2232;padding:10px 14px;border-radius:0 10px 10px 0;margin-top:12px;font-size:15px;color:var(--mut)}
+.nota.bien{border-left-color:var(--ok)}
+.small{font-size:15px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+td{padding:10px 6px;border-top:1px solid var(--edge);vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap;padding-right:16px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:10px 22px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;margin-top:14px}
+footer{max-width:860px;margin:0 auto;padding:30px max(5vw,16px) 50px;color:var(--dim);font-size:14px;border-top:1px solid #1c2a42}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="marca" href="../">Family Tree Map</a>
+  <div class="idiomas" role="group" aria-label="Idioma / Language">
+    <button type="button" data-idioma="es" aria-pressed="true">Español</button>
+    <button type="button" data-idioma="en" aria-pressed="false">English</button>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <h1><span lang="es">Cómo sacar tu árbol en un archivo GEDCOM</span><span lang="en">How to get your tree as a GEDCOM file</span></h1>
+  <p class="lede"><span lang="es">GEDCOM (<code>.ged</code>) es el formato estándar para mover árboles genealógicos entre programas. Casi todos los sitios lo exportan; aquí está el camino en cada uno. Cuando lo tengas, <a href="../make/">suéltalo en «Haz tu mapa»</a>.</span><span lang="en">GEDCOM (<code>.ged</code>) is the standard format for moving family trees between programs. Almost every site exports it; here is the path in each one. Once you have it, <a href="../make/">drop it on "Make your map"</a>.</span></p>
+  <nav class="indice" aria-label="Sitios / Sites">
+    <a href="#familysearch">FamilySearch</a><a href="#ancestry">Ancestry</a><a href="#myheritage">MyHeritage</a><a href="#otros"><span lang="es">Findmypast, Geni y otros</span><span lang="en">Findmypast, Geni and others</span></a><a href="#programas"><span lang="es">Programas de escritorio</span><span lang="en">Desktop programs</span></a>
+  </nav>
+  <p class="small" style="margin-top:14px"><span lang="es">Los botones aparecen con su nombre en inglés, que es como los muestran la mayoría de estos sitios y programas; en la versión en español del sitio el texto equivalente está en el mismo lugar.</span><span lang="en">Buttons are shown with their names as these sites and programs display them; menu names can vary slightly between versions.</span></p>
+</section>
+
+<section class="fuente" id="familysearch">
+  <h2>FamilySearch <span class="etiqueta media"><span lang="es">20 min · gratis</span><span lang="en">20 min · free</span></span></h2>
+  <p><span lang="es">FamilySearch ya no ofrece exportar el árbol desde su sitio («GEDCOM export is no longer supported»). Recomienda usar un programa compatible: el más sencillo es <b>RootsMagic Essentials</b>, gratuito para Windows y Mac, que entra con tu cuenta de FamilySearch, baja a tus ancestros y los guarda en GEDCOM.</span><span lang="en">FamilySearch no longer offers exporting the tree from its website ("GEDCOM export is no longer supported"). It recommends a compatible program: the simplest is <b>RootsMagic Essentials</b>, free for Windows and Mac, which signs in with your FamilySearch account, downloads your ancestors and saves them as GEDCOM.</span></p>
+  <ol class="pasos">
+    <li><span lang="es">Descarga e instala RootsMagic Essentials desde <a href="https://www.rootsmagic.com/try">rootsmagic.com</a> (la versión gratuita).</span><span lang="en">Download and install RootsMagic Essentials from <a href="https://www.rootsmagic.com/try">rootsmagic.com</a> (the free version).</span></li>
+    <li><span lang="es">Crea un archivo nuevo bajando tu árbol de FamilySearch:</span><span lang="en">Create a new file by downloading your FamilySearch tree:</span>
+      <div class="ruta"><b>File</b><i>›</i><b>New</b><i>›</i><b>Download from an Online Tree</b><i>›</i><b>FamilySearch</b></div></li>
+    <li><span lang="es">Inicia sesión con tu cuenta de FamilySearch (en la ventana de FamilySearch, no en otro lado), elige a la persona de inicio (tú) y cuántas generaciones de ancestros bajar: 10 es un buen comienzo. Si tu árbol es grande, tarda un rato.</span><span lang="en">Sign in with your FamilySearch account (in FamilySearch's own window), choose the start person (you) and how many generations of ancestors to download: 10 is a good start. Large trees take a while.</span></li>
+    <li><span lang="es">Expórtalo:</span><span lang="en">Export it:</span>
+      <div class="ruta"><b>File</b><i>›</i><b>Export Data</b><i>›</i><b>GEDCOM File</b></div>
+      <p class="small"><span lang="es">Si te pregunta qué incluir, deja todas las personas y los lugares. Guarda el <code>.ged</code> donde lo encuentres.</span><span lang="en">If it asks what to include, keep everyone and the places. Save the <code>.ged</code> somewhere you'll find it.</span></p></li>
+  </ol>
+  <div class="nota bien"><span lang="es"><b>¿Usas la terminal o un agente de IA?</b> El <a href="https://github.com/glicerico/family-tree-map">repositorio</a> trae un script que baja tu árbol directamente, con coordenadas incluidas y la opción de seguir subiendo generaciones.</span><span lang="en"><b>Comfortable with a terminal or an AI agent?</b> The <a href="https://github.com/glicerico/family-tree-map">repository</a> has a script that downloads your tree directly, coordinates included, with an option to keep climbing generations.</span></div>
+</section>
+
+<section class="fuente" id="ancestry">
+  <h2>Ancestry <span class="etiqueta facil"><span lang="es">5 min</span><span lang="en">5 min</span></span></h2>
+  <ol class="pasos">
+    <li><span lang="es">Abre tu árbol:</span><span lang="en">Open your tree:</span><div class="ruta"><b>Trees</b><i>›</i><b><span lang="es">(tu árbol)</span><span lang="en">(your tree)</span></b></div></li>
+    <li><span lang="es">En el menú del nombre del árbol, entra a la configuración:</span><span lang="en">From the tree-name menu, open the settings:</span><div class="ruta"><b><span lang="es">(nombre del árbol) ▾</span><span lang="en">(tree name) ▾</span></b><i>›</i><b>Tree Settings</b></div></li>
+    <li><span lang="es">A la derecha, bajo <i>Manage your tree</i>:</span><span lang="en">On the right, under <i>Manage your tree</i>:</span><div class="ruta"><b>Export tree</b></div></li>
+    <li><span lang="es">Cuando termine de prepararlo:</span><span lang="en">When it's ready:</span><div class="ruta"><b>Download your GEDCOM file</b></div></li>
+  </ol>
+  <p class="small"><span lang="es">Solo el dueño del árbol puede exportarlo. El archivo no trae coordenadas: «Haz tu mapa» te ofrecerá ubicar los lugares.</span><span lang="en">Only the tree's owner can export it. The file has no coordinates: "Make your map" will offer to look the places up.</span></p>
+</section>
+
+<section class="fuente" id="myheritage">
+  <h2>MyHeritage <span class="etiqueta facil"><span lang="es">5 min</span><span lang="en">5 min</span></span></h2>
+  <ol class="pasos">
+    <li><span lang="es">En la pestaña del árbol, administra tus árboles:</span><span lang="en">On the tree tab, manage your trees:</span><div class="ruta"><b>Family tree</b><i>›</i><b>Manage trees</b></div></li>
+    <li><span lang="es">Junto al nombre del árbol:</span><span lang="en">Next to the tree's name:</span><div class="ruta"><b>Export to GEDCOM</b></div></li>
+    <li><span lang="es">Te llega por correo o como descarga. Si es un <code>.zip</code>, súltalo tal cual: también sirve.</span><span lang="en">It arrives by email or as a download. If it's a <code>.zip</code>, drop it as is: that works too.</span></li>
+  </ol>
+  <p class="small"><span lang="es">Tampoco trae coordenadas: la página te ofrecerá ubicarlos.</span><span lang="en">No coordinates either: the page will offer to look them up.</span></p>
+</section>
+
+<section class="fuente" id="otros">
+  <h2><span lang="es">Findmypast, Geni, WikiTree y otros</span><span lang="en">Findmypast, Geni, WikiTree and others</span></h2>
+  <h3>Findmypast</h3>
+  <p><span lang="es">En tu lista de árboles, usa el icono de exportar y descarga el GEDCOM cuando esté listo.</span><span lang="en">In your list of trees, use the export icon and download the GEDCOM when it's ready.</span></p>
+  <h3>Geni · WikiTree</h3>
+  <p><span lang="es">Busca <b>Export GEDCOM</b> o <b>Download GEDCOM</b> en la página de tu árbol o de tu perfil. En algunos sitios la exportación es parcial o pide cuenta de pago.</span><span lang="en">Look for <b>Export GEDCOM</b> or <b>Download GEDCOM</b> on your tree's or profile's page. On some sites the export is partial or needs a paid account.</span></p>
+</section>
+
+<section class="fuente" id="programas">
+  <h2><span lang="es">Programas de escritorio</span><span lang="en">Desktop programs</span></h2>
+  <table>
+    <tr><td>Gramps</td><td><div class="ruta"><b>Family Trees</b><i>›</i><b>Export…</b><i>›</i><b>GEDCOM</b></div></td></tr>
+    <tr><td>RootsMagic</td><td><div class="ruta"><b>File</b><i>›</i><b>Export Data</b><i>›</i><b>GEDCOM File</b></div></td></tr>
+    <tr><td>Family Tree Maker</td><td><div class="ruta"><b>File</b><i>›</i><b>Export</b><i>›</i><b>GEDCOM 5.5</b></div></td></tr>
+    <tr><td>Heredis</td><td><div class="ruta"><b>File</b><i>›</i><b>Export</b><i>›</i><b>GEDCOM</b></div></td></tr>
+    <tr><td>MacFamilyTree</td><td><div class="ruta"><b>Export</b><i>›</i><b>GEDCOM</b></div></td></tr>
+    <tr><td>Legacy</td><td><div class="ruta"><b>File</b><i>›</i><b>Export</b><i>›</i><b>GEDCOM</b></div></td></tr>
+  </table>
+  <p class="small"><span lang="es">Si el programa deja elegir la codificación, elige <b>UTF-8</b>. Si tu archivo termina en <code>.ftm</code>, <code>.rmtree</code> o <code>.gramps</code>, es el formato propio del programa: hay que exportarlo como arriba.</span><span lang="en">If the program lets you choose the encoding, pick <b>UTF-8</b>. If your file ends in <code>.ftm</code>, <code>.rmtree</code> or <code>.gramps</code>, it's the program's own format: export it as above.</span></p>
+  <a class="cta" href="../make/"><span lang="es">Ya lo tengo: hacer mi mapa →</span><span lang="en">Got it: make my map →</span></a>
+</section>
+</main>
+<footer><span lang="es">¿Algo cambió en algún sitio? <a href="https://github.com/glicerico/family-tree-map/issues">Avísanos en GitHub</a>.</span><span lang="en">Did something change on a site? <a href="https://github.com/glicerico/family-tree-map/issues">Tell us on GitHub</a>.</span></footer>
+<script>
+const q = new URLSearchParams(location.search).get('lang');
+let L = q || localStorage.getItem('ftm-idioma') || (navigator.language || 'es');
+L = L.slice(0, 2) === 'es' ? 'es' : 'en';
+function poner(l) {
+  document.documentElement.lang = l; localStorage.setItem('ftm-idioma', l);
+  document.querySelectorAll('.idiomas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.idioma === l));
+  document.title = l === 'es' ? 'Family Tree Map · Cómo sacar tu árbol en GEDCOM' : 'Family Tree Map · How to get your tree as GEDCOM';
+}
+document.querySelectorAll('.idiomas button').forEach(b => b.onclick = () => poner(b.dataset.idioma));
+poner(L);
+</script>
+</body>
+</html>

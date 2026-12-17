@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Tree Map · Haz el mapa de tu familia</title>
+<meta name="description" content="Turn your family tree (GEDCOM) into an animated map of your ancestors' journeys. Free, in your browser: your file never leaves your computer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b1220'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%238fc8ff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--bg2:#0f1828;--card:#141f33;--card2:#1a2740;--edge:#2a3d5c;--ink:#f2ede4;--mut:#a9b4c3;--dim:#728099;--sky:#8fc8ff;--rose:#ff7a8a;--ok:#7fd6a6;--warn:#f2c46d;
+--serif:"Fraunces",Georgia,serif;--sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html[lang=es] body [lang=en],html[lang=en] body [lang=es]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--sky)}
+h1,h2{font-family:var(--serif);font-weight:300;line-height:1.08;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(38px,6vw,64px);max-width:16ch}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:.3em}
+p{margin:.55em 0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,16px);border-bottom:1px solid #1c2a42}
+.marca{font-family:var(--serif);font-size:21px;color:var(--ink);text-decoration:none}
+.idiomas{display:flex;gap:4px}
+.idiomas button{background:none;border:1px solid transparent;border-radius:999px;padding:6px 12px;color:var(--mut);cursor:pointer;min-height:40px}
+.idiomas button[aria-pressed=true]{border-color:var(--edge);color:var(--ink);background:var(--card)}
+main{max-width:860px;margin:0 auto;padding:0 max(5vw,16px) 80px}
+.hero{padding:56px 0 28px}
+.lede{font-size:19px;color:var(--mut);max-width:58ch;margin-top:18px}
+.promesa{display:flex;gap:10px;align-items:flex-start;margin-top:18px;color:var(--ok);font-size:16px}
+.promesa svg{flex:none;margin-top:3px}
+.paso{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:26px clamp(18px,4vw,34px);margin-top:22px}
+.paso .num{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.soltar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border:2px dashed var(--edge);border-radius:14px;padding:38px 18px;cursor:pointer;transition:border-color .15s,background .15s;margin-top:10px}
+.soltar:hover,.soltar.encima{border-color:var(--sky);background:#17243b}
+.soltar strong{font-size:20px;font-weight:600}
+.soltar input{position:absolute;width:1px;height:1px;opacity:0}
+.mut{color:var(--mut)}.small{font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;text-decoration:none;font-size:17px}
+.btn.sec{background:transparent;color:var(--ink);border-color:var(--edge)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.linkish{background:none;border:0;padding:0;color:var(--sky);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.estado{display:flex;gap:10px;align-items:center;color:var(--mut);font-size:15px;margin-top:14px}
+.giro{width:16px;height:16px;border:2px solid var(--edge);border-top-color:var(--sky);border-radius:50%;animation:g 0.9s linear infinite;flex:none}
+@keyframes g{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.giro{animation:none}}
+.persona{display:flex;gap:16px;align-items:center;background:var(--card2);border-radius:14px;padding:16px 18px;margin-top:12px}
+.persona .ini{width:48px;height:48px;border-radius:50%;background:var(--edge);display:grid;place-items:center;font-family:var(--serif);font-size:22px;flex:none}
+.persona b{display:block;font-size:19px;font-weight:600}
+#buscar{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--edge);background:var(--bg2);padding:10px 14px;margin-top:12px}
+#resultados{list-style:none;margin:8px 0 0;padding:0;max-height:320px;overflow:auto}
+#resultados li button{width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink)}
+#resultados li button:hover,#resultados li button:focus-visible{background:var(--card2)}
+#resultados .sub{display:block;color:var(--mut);font-size:14px}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 22px;margin-top:10px}
+.cifras div{border-top:1px solid var(--edge);padding:12px 0 4px}
+.cifras b{display:block;font-family:var(--serif);font-weight:300;font-size:38px;line-height:1.1}
+.cifras span{color:var(--mut);font-size:15px}
+.nota{border-left:3px solid var(--warn);background:#1d2232;padding:12px 16px;border-radius:0 10px 10px 0;margin-top:16px}
+.nota.bien{border-left-color:var(--ok)}
+.nota.mal{border-left-color:var(--rose)}
+.ubicar{background:var(--card2);border-radius:14px;padding:18px 20px;margin-top:18px}
+.ubicar h3{margin:0 0 6px;font-size:19px}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:12px;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--sky)}
+.barra{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:14px}
+.barra i{display:block;height:100%;width:0;background:var(--sky);border-radius:99px;transition:width .3s}
+.campo{display:block;margin-top:16px}
+.campo span{display:block;font-size:15px;color:var(--mut);margin-bottom:6px}
+.campo input[type=text]{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--edge);background:var(--bg2);padding:10px 14px}
+.seg{display:flex;gap:6px}
+.seg button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--edge);background:var(--bg2);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.listo h2{color:var(--ok)}
+ul.tips{padding-left:20px;color:var(--mut)}
+ul.tips li{margin:4px 0}
+footer{max-width:860px;margin:0 auto;padding:30px max(5vw,16px) 50px;color:var(--dim);font-size:14px;border-top:1px solid #1c2a42}
+details summary{cursor:pointer;color:var(--sky)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="marca" href="../">Family Tree Map</a>
+  <div class="idiomas" role="group" aria-label="Idioma / Language">
+    <button type="button" data-idioma="es" aria-pressed="true">Español</button>
+    <button type="button" data-idioma="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <h1><span lang="es">Haz el mapa de tu familia</span><span lang="en">Make your family map</span></h1>
+  <p class="lede"><span lang="es">Suelta aquí el archivo de tu árbol genealógico y en un par de minutos tendrás una página con un mapa animado de por dónde anduvieron tus ancestros, siglo por siglo. <a href="../">Mira un ejemplo</a>.</span><span lang="en">Drop your family tree file here and in a couple of minutes you'll have a page with an animated map of where your ancestors lived and moved, century by century. <a href="../en.html">See an example</a>.</span></p>
+  <p class="promesa"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+  <span><span lang="es">Tu archivo no sale de tu computadora: todo se calcula aquí mismo, en tu navegador. Es gratis y no necesitas cuenta.</span><span lang="en">Your file never leaves your computer: everything is computed right here, in your browser. It's free and needs no account.</span></span></p>
+</section>
+
+<section class="paso" id="paso1">
+  <div class="num"><span lang="es">Paso 1</span><span lang="en">Step 1</span></div>
+  <h2><span lang="es">Tu archivo GEDCOM</span><span lang="en">Your GEDCOM file</span></h2>
+  <label class="soltar" id="soltar">
+    <input type="file" id="archivo" accept=".ged,.gedcom,.zip,.GED">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 15V3m0 0L7 8m5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+    <strong><span lang="es">Arrastra aquí tu archivo .ged</span><span lang="en">Drag your .ged file here</span></strong>
+    <span class="mut small"><span lang="es">o haz clic para elegirlo · también sirve un .zip</span><span lang="en">or click to choose it · a .zip works too</span></span>
+  </label>
+  <p class="small mut" style="margin-top:14px"><span lang="es">¿No lo tienes? <a href="../guide/?lang=es">Cómo sacarlo de FamilySearch, Ancestry, MyHeritage y otros</a> (paso a paso). ¿Solo quieres ver cómo funciona? <button class="linkish" type="button" id="ejemplo">Pruébalo con una familia ficticia</button>.</span><span lang="en">Don't have one? <a href="../guide/?lang=en">How to get it from FamilySearch, Ancestry, MyHeritage and others</a> (step by step). Just curious? <button class="linkish" type="button" id="ejemplo-en">Try it with a fictional family</button>.</span></p>
+  <div class="estado" id="motor" aria-live="polite"><div class="giro"></div><span id="motor-txt"><span lang="es">Preparando el programa… (la primera vez descarga unos 12 MB)</span><span lang="en">Getting the program ready… (the first time downloads about 12 MB)</span></span></div>
+  <div id="error1" class="nota mal" hidden role="alert"></div>
+</section>
+
+<section class="paso" id="paso2" hidden>
+  <div class="num"><span lang="es">Paso 2</span><span lang="en">Step 2</span></div>
+  <h2><span lang="es">¿Quién va al centro?</span><span lang="en">Who goes at the centre?</span></h2>
+  <p class="mut"><span lang="es">La página cuenta la historia de los ancestros de esta persona. Normalmente eres tú.</span><span lang="en">The page tells the story of this person's ancestors. Usually that's you.</span></p>
+  <div class="persona" id="raiz"></div>
+  <div id="raiz-aviso"></div>
+  <p><button class="linkish" type="button" id="cambiar"><span lang="es">Es otra persona</span><span lang="en">It's someone else</span></button></p>
+  <div id="buscador" hidden>
+    <input id="buscar" type="search" autocomplete="off" placeholder="Nombre y apellido · Name and surname" aria-label="Buscar persona / Find person">
+    <ul id="resultados"></ul>
+  </div>
+</section>
+
+<section class="paso" id="paso3" hidden>
+  <div class="num"><span lang="es">Paso 3</span><span lang="en">Step 3</span></div>
+  <h2><span lang="es">Lo que encontramos</span><span lang="en">What we found</span></h2>
+  <div class="cifras" id="cifras"></div>
+  <div id="analisis-notas"></div>
+  <div class="ubicar" id="ubicar" hidden>
+    <h3><span lang="es">Poner tus lugares en el mapa</span><span lang="en">Put your places on the map</span></h3>
+    <p id="ubicar-txt" class="small"></p>
+    <label class="check"><input type="checkbox" id="permiso"><span class="small"><span lang="es">De acuerdo: enviar a OpenStreetMap <b>solo el texto de los lugares</b> (como «Cerralvo, Nuevo León, México»). Nunca nombres ni fechas.</span><span lang="en">OK: send OpenStreetMap <b>only the text of the places</b> (like "Skibbereen, County Cork, Ireland"). Never names or dates.</span></span></label>
+    <div class="fila">
+      <button class="btn" type="button" id="ubicar-ir" disabled></button>
+      <button class="btn sec" type="button" id="ubicar-parar" hidden><span lang="es">Detener</span><span lang="en">Stop</span></button>
+    </div>
+    <div id="ubicar-prog" hidden>
+      <div class="barra"><i id="ubicar-barra"></i></div>
+      <p class="small mut" id="ubicar-estado" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="paso" id="paso4" hidden>
+  <div class="num"><span lang="es">Paso 4</span><span lang="en">Step 4</span></div>
+  <h2><span lang="es">Tu página</span><span lang="en">Your page</span></h2>
+  <div class="campo"><span><span lang="es">Idioma de la página</span><span lang="en">Page language</span></span>
+    <div class="seg" role="group" id="idioma-atlas"><button type="button" data-v="es" aria-pressed="true">Español</button><button type="button" data-v="en" aria-pressed="false">English</button></div></div>
+  <label class="campo"><span><span lang="es">Apellidos de la familia</span><span lang="en">Family name</span></span><input type="text" id="familia"></label>
+  <label class="campo"><span><span lang="es">Título (opcional: si lo dejas vacío lo escribimos nosotros)</span><span lang="en">Title (optional: leave it empty and we'll write one)</span></span><input type="text" id="titulo"></label>
+  <label class="check"><input type="checkbox" id="vivos"><span class="small"><span lang="es">Mostrar a las personas vivas con su nombre. Si no lo marcas, aparecen como «tu madre», «tu abuelo», con la década en vez del año. Déjalo sin marcar si vas a compartir la página.</span><span lang="en">Show living people by name. If unticked they appear as "your mother", "your grandfather", with the decade instead of the year. Leave it unticked if you'll share the page.</span></span></label>
+  <div class="fila"><button class="btn" type="button" id="construir"><span lang="es">Crear mi mapa</span><span lang="en">Make my map</span></button></div>
+  <div class="estado" id="construyendo" hidden><div class="giro"></div><span><span lang="es">Calculando… en árboles grandes tarda hasta un minuto.</span><span lang="en">Working… large trees take up to a minute.</span></span></div>
+  <div id="error4" class="nota mal" hidden role="alert"></div>
+</section>
+
+<section class="paso listo" id="paso5" hidden>
+  <h2><span lang="es">¡Listo!</span><span lang="en">Done!</span></h2>
+  <p id="listo-txt"></p>
+  <div class="fila">
+    <a class="btn" id="abrir" target="_blank" rel="noopener"><span lang="es">Abrir mi mapa</span><span lang="en">Open my map</span></a>
+    <a class="btn sec" id="bajar"><span lang="es">Descargar la página</span><span lang="en">Download the page</span></a>
+  </div>
+  <ul class="tips">
+    <li><span lang="es">Es <b>un solo archivo</b> que funciona sin internet: mándalo por WhatsApp o correo, o guárdalo en una memoria USB.</span><span lang="en">It's <b>a single file</b> that works offline: send it by WhatsApp or email, or keep it on a USB stick.</span></li>
+    <li><span lang="es">Dentro de la página, el botón <b>«Guardar video»</b> graba la animación para compartirla.</span><span lang="en">Inside the page, the <b>"Save video"</b> button records the animation to share it.</span></li>
+    <li><span lang="es">¿Ves un pueblo en el lugar equivocado? Corrígelo en tu programa de genealogía, exporta de nuevo y vuelve a crear la página.</span><span lang="en">See a town in the wrong place? Fix it in your genealogy program, export again and make the page again.</span></li>
+  </ul>
+  <details id="mas" hidden><summary><span lang="es">Para la versión de terminal</span><span lang="en">For the command-line version</span></summary>
+    <p class="small mut"><span lang="es">Las coordenadas que encontramos, en el formato que usa <code>atlas.py</code>: guárdalo junto a tu GEDCOM.</span><span lang="en">The coordinates we found, in the format <code>atlas.py</code> uses: save it next to your GEDCOM.</span> <a id="bajar-csv" download="lugares.csv" href="#">lugares.csv</a></p>
+  </details>
+</section>
+</main>
+
+<footer>
+  <p><span lang="es">Family Tree Map es software libre (licencia MIT). El programa corre en tu navegador con <a href="https://pyodide.org">Pyodide</a>, que se descarga de jsDelivr; tu archivo nunca se envía. Los lugares solo se consultan en <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> si tú lo autorizas, y lo encontrado se recuerda en este navegador para no volver a preguntar. <button class="linkish" type="button" id="olvidar">Borrar lo recordado</button>.</span><span lang="en">Family Tree Map is free software (MIT licence). The program runs in your browser with <a href="https://pyodide.org">Pyodide</a>, downloaded from jsDelivr; your file is never sent. Places are looked up on <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> only if you allow it, and the results are remembered in this browser so it doesn't ask again. <button class="linkish" type="button" id="olvidar-en">Forget them</button>.</span></p>
+  <p><span lang="es">¿Programas o usas un agente de IA? Está la <a href="https://github.com/glicerico/family-tree-map">versión de terminal en GitHub</a>, con descarga directa de FamilySearch.</span><span lang="en">Do you code or use an AI agent? There's a <a href="https://github.com/glicerico/family-tree-map">command-line version on GitHub</a>, with direct FamilySearch download.</span></p>
+</footer>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const B = (es, en) => `<span lang="es">${es}</span><span lang="en">${en}</span>`;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let LANG = (localStorage.getItem('ftm-idioma') || (navigator.language || 'es')).slice(0, 2) === 'es' ? 'es' : 'en';
+const fmt = n => Number(n).toLocaleString(LANG === 'es' ? 'es-MX' : 'en-US');
+
+function ponerIdioma(l) {
+  LANG = l; document.documentElement.lang = l; localStorage.setItem('ftm-idioma', l);
+  document.querySelectorAll('.idiomas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.idioma === l));
+  document.title = l === 'es' ? 'Family Tree Map · Haz el mapa de tu familia' : 'Family Tree Map · Make your family map';
+  if (!atlasIdiomaTocado) ponerIdiomaAtlas(l);
+}
+let atlasIdiomaTocado = false, idiomaAtlas = LANG;
+function ponerIdiomaAtlas(l) {
+  idiomaAtlas = l;
+  document.querySelectorAll('#idioma-atlas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === l));
+}
+document.querySelectorAll('.idiomas button').forEach(b => b.onclick = () => { ponerIdioma(b.dataset.idioma); if (estado.raiz) analizar(estado.raiz, true); });
+document.querySelectorAll('#idioma-atlas button').forEach(b => b.onclick = () => { atlasIdiomaTocado = true; ponerIdiomaAtlas(b.dataset.v); });
+ponerIdioma(LANG);
+
+// ---------------------------------------------------------------- el worker con Python
+const worker = new Worker('worker.js', { type: 'module' });
+function falloMotor(detalle) {
+  $('#motor').hidden = true;
+  mostrarError('#error1', B('No se pudo cargar el programa. Revisa tu conexión a internet y recarga la página. Si usas un navegador muy viejo, prueba con Chrome, Edge, Firefox o Safari actualizados.',
+    'The program could not load. Check your internet connection and reload the page. On a very old browser, try an up-to-date Chrome, Edge, Firefox or Safari.'), detalle);
+}
+worker.onerror = e => falloMotor(e.message || 'worker error');
+let siguiente = 1; const pendientes = new Map();
+let motorListo = false;
+worker.onmessage = ({ data }) => {
+  if (data.tipo === 'progreso') {
+    if (data.etapa === 'codigo') $('#motor-txt').innerHTML = B('Cargando Family Tree Map…', 'Loading Family Tree Map…');
+    if (data.etapa === 'listo') { motorListo = true; $('#motor').hidden = true; }
+    return;
+  }
+  if (data.tipo === 'fallo') return falloMotor(data.detalle);
+  const p = pendientes.get(data.id); pendientes.delete(data.id);
+  if (p) p(data.r);
+};
+function llamar(fn, args = [], transfer = []) {
+  return new Promise(res => {
+    const id = siguiente++;
+    pendientes.set(id, r => res(typeof r === 'string' ? JSON.parse(r) : r));
+    worker.postMessage({ id, fn, args }, transfer);
+  });
+}
+
+function mostrarError(sel, html, detalle) {
+  const el = $(sel);
+  el.innerHTML = html + (detalle ? `<details style="margin-top:8px"><summary class="small">${B('Detalle técnico', 'Technical detail')}</summary><code class="small">${esc(detalle)}</code>
+    <p class="small">${B('Si crees que es un error del programa, <a href="https://github.com/glicerico/family-tree-map/issues">avísanos en GitHub</a> copiando este detalle. <b>No adjuntes tu árbol.</b>',
+      'If you think it is a bug, <a href="https://github.com/glicerico/family-tree-map/issues">tell us on GitHub</a> with this detail. <b>Do not attach your tree.</b>')}</p></details>` : '');
+  el.hidden = false;
+}
+
+// ---------------------------------------------------------------- errores en palabras claras
+const PROGRAMAS = /^(ftm|ftmb|rmtree|rmgc|rmbackup|gramps|gpkg|paf|ahn|mftsql|uqm|fh|fhbak|hzw|tng|mft|fbk|ged5)$/;
+function errorDeArchivo(r) {
+  const ext = r.detalle || '';
+  if (r.error === 'no_gedcom') {
+    if (ext === 'pdf') return B('Es un PDF. Necesitamos el archivo <b>GEDCOM</b> (.ged): el que se descarga con la opción «Exportar árbol».', "That's a PDF. We need the <b>GEDCOM</b> file (.ged): the one you get with the \"Export tree\" option.");
+    if (PROGRAMAS.test(ext)) return B(`Es el archivo propio de un programa de genealogía (.${esc(ext)}). Ábrelo en ese programa y busca <b>Exportar → GEDCOM</b>; luego suelta aquí el .ged.`, `That's a genealogy program's own file (.${esc(ext)}). Open it in that program and look for <b>Export → GEDCOM</b>, then drop the .ged here.`);
+    if (/^(jpe?g|png|heic|gif|webp)$/.test(ext)) return B('Es una imagen. Necesitamos el archivo GEDCOM (.ged) que exporta tu sitio o programa de genealogía.', "That's an image. We need the GEDCOM file (.ged) that your genealogy site or program exports.");
+    if (/^(csv|xlsx?|ods|docx?|txt|rtf|html?)$/.test(ext)) return B(`Un archivo .${esc(ext)} no trae el árbol en el formato que necesitamos. Exporta tu árbol como <b>GEDCOM</b> (.ged).`, `A .${esc(ext)} file doesn't hold the tree in the format we need. Export your tree as <b>GEDCOM</b> (.ged).`);
+    return B('Este archivo no parece un GEDCOM (un árbol genealógico exportado). Revisa que sea el .ged que descargaste.', "This file doesn't look like a GEDCOM (an exported family tree). Check it's the .ged you downloaded.");
+  }
+  if (r.error === 'zip_sin_ged') return B(`El .zip no trae ningún archivo .ged dentro (trae: ${esc(r.detalle)}).`, `The .zip has no .ged file inside (it has: ${esc(r.detalle)}).`);
+  if (r.error === 'vacio') return B('El archivo se leyó, pero no tiene personas. ¿Exportaste el árbol completo?', 'The file was read, but it has no people in it. Did you export the whole tree?');
+  return null;
+}
+
+// ---------------------------------------------------------------- paso 1: el archivo
+const estado = { raiz: null, nombreArchivo: '', analisis: null, url: null, csv: null };
+const soltar = $('#soltar');
+['dragenter', 'dragover'].forEach(t => soltar.addEventListener(t, e => { e.preventDefault(); soltar.classList.add('encima'); }));
+['dragleave', 'drop'].forEach(t => soltar.addEventListener(t, e => { e.preventDefault(); soltar.classList.remove('encima'); }));
+soltar.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) cargarArchivo(f); });
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => e.preventDefault());
+$('#archivo').onchange = e => { const f = e.target.files[0]; if (f) cargarArchivo(f); };
+$('#ejemplo').onclick = $('#ejemplo-en').onclick = () => cargar(null);
+
+async function esperarMotor() {
+  if (motorListo) return;
+  $('#motor').hidden = false;
+  while (!motorListo) await sleep(200);
+}
+
+async function cargarArchivo(f) {
+  if (f.size > 300e6) return mostrarError('#error1', B('El archivo pesa más de 300 MB; ¿seguro que es un GEDCOM?', 'The file is over 300 MB; are you sure it is a GEDCOM?'));
+  cargar(f);
+}
+
+async function cargar(f) {
+  $('#error1').hidden = true;
+  ['#paso2', '#paso3', '#paso4', '#paso5'].forEach(s => $(s).hidden = true);
+  await esperarMotor();
+  $('#motor').hidden = false;
+  $('#motor-txt').innerHTML = B('Leyendo tu árbol…', 'Reading your tree…');
+  let r;
+  if (f) {
+    const bytes = await f.arrayBuffer();
+    await llamar('_archivo', [bytes], [bytes]);
+    estado.nombreArchivo = f.name;
+    r = await llamar('cargar', [f.name, false]);
+  } else {
+    estado.nombreArchivo = 'familia_ficticia.ged';
+    r = await llamar('cargar', ['', true]);
+  }
+  $('#motor').hidden = true;
+  if (!r.ok) {
+    const claro = errorDeArchivo(r);
+    return mostrarError('#error1', claro || B('Algo falló al leer el archivo.', 'Something went wrong reading the file.'), claro ? null : r.detalle);
+  }
+  await llamar('precargar', [JSON.stringify(Object.values(recordados()))]);
+  $('#familia').value = ''; $('#titulo').value = '';
+  await analizar(r.raiz.id);
+}
+
+// ---------------------------------------------------------------- paso 2: la raíz
+function tarjeta(p) {
+  const ini = (p.nombre || '?').trim()[0] || '?';
+  const datos = [p.anio, p.lugar].filter(Boolean).map(esc).join(' · ');
+  return `<div class="ini" aria-hidden="true">${esc(ini)}</div><div><b>${esc(p.nombre)}</b><span class="mut small">${datos || B('sin fecha ni lugar de nacimiento', 'no birth date or place')}</span></div>`;
+}
+$('#cambiar').onclick = () => { $('#buscador').hidden = false; $('#buscar').focus(); };
+let tBuscar;
+$('#buscar').oninput = e => {
+  clearTimeout(tBuscar);
+  tBuscar = setTimeout(async () => {
+    const r = await llamar('buscar_personas', [e.target.value]);
+    const ul = $('#resultados'); ul.innerHTML = '';
+    for (const p of (r.lista || [])) {
+      const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button';
+      b.innerHTML = `${esc(p.nombre)}<span class="sub">${[p.anio, p.lugar].filter(Boolean).map(esc).join(' · ')}${p.padres ? '' : ' · ' + B('sin padres en el archivo', 'no parents in the file')}</span>`;
+      b.onclick = () => { $('#buscador').hidden = true; ul.innerHTML = ''; $('#buscar').value = ''; analizar(p.id); };
+      li.append(b); ul.append(li);
+    }
+    if (r.total > 30) ul.insertAdjacentHTML('beforeend', `<li class="small mut" style="padding:8px 12px">${B(`y ${fmt(r.total - 30)} más: escribe más letras`, `and ${fmt(r.total - 30)} more: type more letters`)}</li>`);
+  }, 220);
+};
+
+// ---------------------------------------------------------------- paso 3: el análisis
+async function analizar(raiz, silencioso) {
+  estado.raiz = raiz;
+  if (!silencioso) { $('#motor').hidden = false; $('#motor-txt').innerHTML = B('Recorriendo generaciones…', 'Walking the generations…'); }
+  const a = await llamar('analizar', [raiz, LANG]);
+  $('#motor').hidden = true;
+  if (!a.ok) return mostrarError('#error1', B('Algo falló al analizar el árbol.', 'Something went wrong analysing the tree.'), a.detalle);
+  estado.analisis = a;
+  $('#raiz').innerHTML = tarjeta(a.raiz);
+  $('#raiz-aviso').innerHTML = a.raiz.padres ? '' :
+    `<div class="nota">${B('Esta persona no tiene padres en el archivo, así que no hay ancestros que mostrar. Casi seguro hay que elegir a otra: pulsa «Es otra persona».', "This person has no parents in the file, so there are no ancestors to show. You almost certainly want someone else: click \"It's someone else\".")}</div>`;
+  const c = [[fmt(a.ancestros), B('ancestros', 'ancestors')], [a.generaciones, B('generaciones', 'generations')]];
+  if (a.anio) c.push([a.anio, B('el nacimiento más antiguo', 'earliest birth')]);
+  if (a.paises.length) c.push([a.paises.length, B(a.paises.length === 1 ? 'país' : 'países', a.paises.length === 1 ? 'country' : 'countries')]);
+  $('#cifras').innerHTML = c.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('');
+  const notas = [];
+  if (a.paises.length) notas.push(`<p class="small mut">${B('Nacidos en', 'Born in')} ${a.paises.slice(0, 6).map(esc).join(', ')}${a.paises.length > 6 ? '…' : ''}.</p>`);
+  if (a.mas_caminos) notas.push(`<p class="small mut">${B(`${esc(a.mas_caminos.nombre)} aparece por ${a.mas_caminos.caminos} caminos distintos en tu árbol.`, `${esc(a.mas_caminos.nombre)} shows up through ${a.mas_caminos.caminos} different paths in your tree.`)}</p>`);
+  if (a.raiz.padres && a.ancestros < 15) notas.push(`<div class="nota">${B('Hay pocos ancestros: la página se verá algo vacía. Si tu sitio permite exportar más generaciones, vale la pena.', 'There are few ancestors: the page will look rather empty. If your site lets you export more generations, it is worth it.')}</div>`);
+  $('#analisis-notas').innerHTML = notas.join('');
+  const sinLugar = a.ancestros ? 1 - a.precisos / a.ancestros : 0;
+  const ub = $('#ubicar');
+  if (a.pendientes > 0 && a.raiz.padres) {
+    ub.hidden = false;
+    const min = Math.max(1, Math.round(a.pendientes * 1.6 / 60));
+    $('#ubicar-txt').innerHTML = sinLugar > .3
+      ? B(`Tu archivo trae los nombres de los lugares, pero no sus coordenadas, así que el mapa solo podría dibujar un círculo por estado o país, sin las líneas de migración. Podemos buscar los <b>${fmt(a.pendientes)} lugares</b> en OpenStreetMap: tarda unos <b>${min} min</b> (un lugar por segundo, por las reglas del servicio). Deja esta pestaña abierta.`,
+          `Your file has place names but no coordinates, so the map could only draw one circle per state or country, without migration lines. We can look up the <b>${fmt(a.pendientes)} places</b> on OpenStreetMap: it takes about <b>${min} min</b> (one place per second, per the service's rules). Keep this tab open.`)
+      : B(`Casi todos tus lugares ya tienen coordenadas. Quedan <b>${fmt(a.pendientes)}</b> sin ubicar con precisión; si quieres, los buscamos en OpenStreetMap (unos ${min} min).`,
+          `Almost all your places already have coordinates. <b>${fmt(a.pendientes)}</b> are not pinned precisely; if you like, we can look them up on OpenStreetMap (about ${min} min).`);
+    $('#ubicar-ir').innerHTML = B(`Ubicar ${fmt(a.pendientes)} lugares`, `Look up ${fmt(a.pendientes)} places`);
+  } else if (!ubicando) ub.hidden = true;
+  if (!$('#familia').value || !silencioso) $('#familia').value = a.familia || '';
+  $('#paso2').hidden = $('#paso3').hidden = $('#paso4').hidden = false;
+  if (!silencioso) $('#paso2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---------------------------------------------------------------- ubicar en OpenStreetMap
+const CLAVE = 'ftm-lugares-v1';
+const recordados = () => { try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; } };
+function recordar(fila) { const r = recordados(); r[fila.lugar] = fila; try { localStorage.setItem(CLAVE, JSON.stringify(r)); } catch (e) { } }
+$('#olvidar').onclick = $('#olvidar-en').onclick = () => { localStorage.removeItem(CLAVE); alert(LANG === 'es' ? 'Listo: se borraron los lugares recordados.' : 'Done: the remembered places were deleted.'); };
+$('#permiso').onchange = e => $('#ubicar-ir').disabled = !e.target.checked || ubicando;
+
+let ubicando = false, parar = false, ultimaConsulta = 0;
+async function nominatim(params) {
+  const u = new URL('https://nominatim.openstreetmap.org/search');
+  for (const [k, v] of Object.entries({ ...params, format: 'jsonv2', limit: 5, addressdetails: 1, 'accept-language': LANG })) u.searchParams.set(k, v);
+  for (let intento = 0; ; intento++) {
+    const espera = ultimaConsulta + 1100 - Date.now();
+    if (espera > 0) await sleep(espera);            // máximo una consulta por segundo: regla de Nominatim
+    ultimaConsulta = Date.now();
+    try {
+      const r = await fetch(u);
+      if (r.status === 429 || r.status >= 500) throw new Error('HTTP ' + r.status);
+      return r.ok ? await r.json() : [];
+    } catch (e) {
+      if (intento >= 3) throw e;
+      await sleep(8000 * (intento + 1));           // el servicio pidió calma o falló la red: esperar y reintentar
+    }
+  }
+}
+$('#ubicar-parar').onclick = () => { parar = true; $('#ubicar-parar').disabled = true; };
+$('#ubicar-ir').onclick = async () => {
+  ubicando = true; parar = false;
+  $('#ubicar-ir').disabled = true; $('#ubicar-parar').hidden = false; $('#ubicar-parar').disabled = false;
+  $('#ubicar-prog').hidden = false; $('#construir').disabled = true;
+  const plan = await llamar('plan_lugares');
+  const total = plan.lugares.length; let hechos = 0, hallados = 0, error = null;
+  const pinta = actual => {
+    $('#ubicar-barra').style.width = (100 * hechos / Math.max(1, total)) + '%';
+    $('#ubicar-estado').innerHTML = B(`${fmt(hechos)} de ${fmt(total)} · ${fmt(hallados)} encontrados`, `${fmt(hechos)} of ${fmt(total)} · ${fmt(hallados)} found`) + (actual ? ` · <i>${esc(actual)}</i>` : '');
+  };
+  for (const lugar of plan.lugares) {
+    if (parar) break;
+    pinta(lugar);
+    try {
+      const q = await llamar('consultas', [lugar]);
+      const cerca = q.cerca ? JSON.stringify(q.cerca) : '';
+      let punto = null, reserva = null;
+      for (const c of q.consultas) {
+        const ev = await llamar('evaluar', [lugar, JSON.stringify(await nominatim(c)), cerca]);
+        if (ev.estado === 'ok') { punto = ev.punto; break; }
+        if (ev.estado === 'reserva' && !reserva) reserva = ev.punto;
+      }
+      punto = punto || (q.cerca ? null : reserva);
+      const fila = punto ? { lugar, lat: punto[0], lon: punto[1], nombre: punto[2], fuente: 'osm' } : { lugar, lat: '', lon: '', nombre: '', fuente: 'sin-resultado' };
+      await llamar('registrar', [lugar, punto ? punto[0] : null, punto ? punto[1] : null, punto ? punto[2] : '']);
+      recordar(fila);
+      hechos++; if (punto) hallados++;
+    } catch (e) { error = e; break; }
+  }
+  pinta('');
+  ubicando = false; $('#ubicar-parar').hidden = true; $('#construir').disabled = false;
+  if (error) $('#ubicar-estado').innerHTML += '<br>' + B('OpenStreetMap no respondió. Lo encontrado se guardó: puedes crear tu mapa ya, o reintentar más tarde.', "OpenStreetMap didn't answer. What was found is saved: make your map now, or try again later.");
+  else if (parar) $('#ubicar-estado').innerHTML += '<br>' + B('Detenido. Lo encontrado se guardó y se usará en tu mapa.', 'Stopped. What was found is saved and will be used in your map.');
+  await analizar(estado.raiz, true);
+  $('#permiso').checked = false;
+  if (!error && !parar) $('#ubicar-estado').innerHTML += '<br>' + B('Listo. Los lugares que no aparecieron se quedan como círculo de su estado o país.', 'Done. Places that were not found stay as a circle for their state or country.');
+};
+
+// ---------------------------------------------------------------- paso 4: construir
+$('#construir').onclick = async () => {
+  $('#error4').hidden = true; $('#paso5').hidden = true;
+  $('#construir').disabled = true; $('#construyendo').hidden = false;
+  await sleep(30);
+  const r = await llamar('construir', [JSON.stringify({ raiz: estado.raiz, idioma: idiomaAtlas, familia: $('#familia').value.trim(), titulo: $('#titulo').value.trim(), vivos: $('#vivos').checked ? 'mostrar' : 'ocultar' })]);
+  $('#construyendo').hidden = true; $('#construir').disabled = false;
+  if (!r.ok) return mostrarError('#error4', B('No se pudo crear la página.', 'The page could not be made.'), r.detalle);
+  const bytes = await llamar('_atlas');
+  if (estado.url) URL.revokeObjectURL(estado.url);
+  estado.url = URL.createObjectURL(new Blob([bytes], { type: 'text/html' }));
+  const nombre = 'atlas-' + ((r.familia || 'familia').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'familia') + '.html';
+  $('#abrir').href = estado.url; $('#bajar').href = estado.url; $('#bajar').download = nombre;
+  $('#listo-txt').innerHTML = B(`Tu página tiene <b>${fmt(r.ancestros)} ancestros</b> y pesa ${(r.bytes / 1e6).toFixed(1)} MB.`, `Your page has <b>${fmt(r.ancestros)} ancestors</b> and weighs ${(r.bytes / 1e6).toFixed(1)} MB.`);
+  const csv = await llamar('lugares_csv');
+  $('#mas').hidden = !(csv.filas && csv.filas.length);
+  if (csv.csv) { if (estado.csv) URL.revokeObjectURL(estado.csv); estado.csv = URL.createObjectURL(new Blob([csv.csv], { type: 'text/csv' })); $('#bajar-csv').href = estado.csv; }
+  $('#paso5').hidden = false; $('#paso5').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+</script>
+</body>
+</html>
