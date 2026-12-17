@@ -9,7 +9,7 @@ from .geo import RECURSOS, leer_json, topologia_reducida
 AQUI = os.path.dirname(__file__)
 VERSION = "1.0.0"
 # Dirección pública del repositorio, para el enlace al pie de cada atlas (vacía: sin enlace).
-REPO_URL = ""
+REPO_URL = "https://github.com/glicerico/family-tree-map"
 
 
 def _leer(*partes):

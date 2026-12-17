@@ -23,7 +23,7 @@ from .geo import normal
 
 CAMPOS = ["lugar", "lat", "lon", "nombre", "fuente"]
 URL = "https://nominatim.openstreetmap.org/search"
-AGENTE = "atlas-ancestral/1.0 (generador de atlas genealogicos de codigo abierto)"
+AGENTE = "family-tree-map/1.0 (+https://github.com/glicerico/family-tree-map)"
 # solo localidades: nunca calles, edificios ni divisiones grandes («Sombrerete» también es una calle)
 SIRVE = {"city", "town", "village", "hamlet", "municipality", "locality", "county", "suburb", "quarter",
          "neighbourhood", "city_district", "borough", "district", "isolated_dwelling", "farm", "island", "parish"}
@@ -43,7 +43,7 @@ def escribir_csv(ruta, filas):
     os.makedirs(os.path.dirname(os.path.abspath(ruta)), exist_ok=True)
     tmp = ruta + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="") as fh:
-        fh.write("# Coordenadas de tus lugares para Atlas ancestral. Puedes editar lat/lon a mano:\n"
+        fh.write("# Coordenadas de tus lugares para Family Tree Map. Puedes editar lat/lon a mano:\n"
                  "# la columna lugar debe quedar idéntica al texto del GEDCOM. fuente: osm = OpenStreetMap,\n"
                  "# sin-resultado = no se encontró (llénalo tú o déjalo vacío), vacía = pendiente.\n")
         w = csv.DictWriter(fh, fieldnames=CAMPOS)

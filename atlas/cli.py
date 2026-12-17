@@ -1,4 +1,4 @@
-"""Línea de comandos de Atlas ancestral."""
+"""Línea de comandos de Family Tree Map."""
 import argparse
 import csv
 import json
@@ -291,7 +291,7 @@ def cmd_ubicar(args):
 
 
 def principal(argv=None):
-    ap = argparse.ArgumentParser(prog="atlas.py", description="Atlas ancestral: un mapa animado e interactivo de tu árbol genealógico a partir de un GEDCOM.")
+    ap = argparse.ArgumentParser(prog="atlas.py", description="Family Tree Map: un mapa animado e interactivo de tu árbol genealógico a partir de un GEDCOM.")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     c = sub.add_parser("construir", aliases=["build"], help="genera la página HTML del atlas")
@@ -317,8 +317,8 @@ def principal(argv=None):
     d.set_defaults(fn=lambda a: cmd_construir(argparse.Namespace(
         gedcom=os.path.join(RAIZ_REPO, "ejemplos", "familia_ficticia.ged"), salida=a.salida, raiz=None,
         idioma=a.idioma, titulo=None, familia=None, vivos="ocultar", regiones=None,
-        subtitulo=("Familia ficticia de ejemplo · Atlas ancestral" if a.idioma == "es"
-                   else "Fictional example family · Atlas ancestral"),
+        subtitulo=("Familia ficticia de ejemplo · Family Tree Map" if a.idioma == "es"
+                   else "Fictional example family · Family Tree Map"),
         max_regiones=7, destacados=os.path.join(RAIZ_REPO, "ejemplos", "destacados_ficticios.txt"),
         lugares=None, json=None)))
 

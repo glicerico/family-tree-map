@@ -1,4 +1,4 @@
-"""Pruebas de Atlas ancestral. Solo usan la biblioteca estándar y la familia ficticia.
+"""Pruebas de Family Tree Map. Solo usan la biblioteca estándar y la familia ficticia.
 
     python3 -m unittest discover pruebas
 """

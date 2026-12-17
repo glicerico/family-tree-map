@@ -1,4 +1,4 @@
-# Atlas ancestral
+# Family Tree Map
 
 **Turn your family tree into an animated map of your family's history.**
 
@@ -36,7 +36,7 @@ Everything ends up in **one self-contained HTML file** that works offline, and t
 
 If you use a coding agent (Claude Code, Codex, Cursor, Gemini CLI, Copilot or another), you don't need to read further.
 
-1. Download this repository: **Code → Download ZIP**, or `git clone`.
+1. Download this repository: **Code → Download ZIP**, or `git clone https://github.com/glicerico/family-tree-map`.
 2. Open the folder with your agent.
 3. Tell it:
 
