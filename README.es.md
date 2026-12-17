@@ -6,7 +6,7 @@ Cada punto es un ancestro vivo en ese año. Cada línea une el lugar donde naci�
 
 ![Atlas de una familia ficticia: líneas que cruzan el Atlántico de España a México en 1610](docs/captura.png)
 
-**[Ver la demo con una familia ficticia →](docs/index.html)** ([in English](docs/en.html)) (ábrela en tu navegador después de descargar el repositorio, o en la página de GitHub Pages del proyecto)
+**[Ver la demo en vivo con una familia ficticia →](https://glicerico.github.io/family-tree-map/)** ([in English](https://glicerico.github.io/family-tree-map/en.html)). También está en `docs/` al descargar el repositorio.
 
 Además del mapa, tu atlas trae:
 

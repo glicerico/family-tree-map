@@ -6,7 +6,7 @@ Each dot is an ancestor alive in that year. Each line joins a parent's birthplac
 
 ![Atlas of a fictional family: lines crossing the Atlantic from Spain to Mexico in 1625](docs/captura.png)
 
-**[See the demo with a fictional family →](docs/en.html)** ([en español](docs/index.html)). Open it in your browser after downloading the repository, or on the project's GitHub Pages site.
+**[See the live demo with a fictional family →](https://glicerico.github.io/family-tree-map/en.html)** ([en español](https://glicerico.github.io/family-tree-map/)). It is also in `docs/` once you download the repository.
 
 Besides the map, your atlas includes:
 
