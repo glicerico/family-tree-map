@@ -1,5 +1,5 @@
 # Atlas ancestral
 
-Las instrucciones para ayudar a una persona a crear su atlas familiar están en AGENTS.md. Síguelas paso a paso, incluidas sus reglas de privacidad: nunca pedir contraseñas y nunca subir los datos de `mis_datos/`.
+The instructions for helping someone build their family atlas are in AGENTS.md. Follow them step by step, including the privacy rules: never ask for passwords, and never upload anything from `mis_datos/`.
 
 @AGENTS.md

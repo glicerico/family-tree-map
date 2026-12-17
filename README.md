@@ -1,171 +1,180 @@
 # Atlas ancestral
 
-**Convierte tu árbol genealógico en un mapa animado de la historia de tu familia.**
+**Turn your family tree into an animated map of your family's history.**
 
-Cada punto es un ancestro vivo en ese año. Cada línea une el lugar donde nació un padre con el de su hijo. Al darle *play*, ves a tu familia cruzar océanos, fundar pueblos y mudarse de región, siglo tras siglo. Puedes arrastrar el mapa, acercarte y tocar a cualquier persona para conocerla.
+Each dot is an ancestor alive in that year. Each line joins a parent's birthplace to their child's. Press *play* and watch your family cross oceans, found towns and move between regions, century after century. Drag the map, zoom in and tap anyone to meet them.
 
-![Atlas de una familia ficticia: líneas que cruzan el Atlántico de España a México en 1610](docs/captura.png)
+![Atlas of a fictional family: lines crossing the Atlantic from Spain to Mexico in 1625](docs/captura.png)
 
-**[Ver la demo con una familia ficticia →](docs/index.html)** (ábrela en tu navegador después de descargar el repositorio, o en la página de GitHub Pages del proyecto)
+**[See the demo with a fictional family →](docs/en.html)** ([en español](docs/index.html)). Open it in your browser after downloading the repository, or on the project's GitHub Pages site.
 
-Además del mapa, tu atlas trae:
+Besides the map, your atlas includes:
 
-- **Tu historia, siglo por siglo:** cuántos nacieron, dónde y qué fronteras cruzaron.
-- **Las cuatro ramas de tus abuelos**, cada una con su geografía, su profundidad y sus inmigrantes.
-- **Las rutas que trajeron a tu familia:** España → México, Italia → Argentina, Irlanda → Estados Unidos, o las que tenga tu árbol.
-- **Hallazgos automáticos:**
-  - el ancestro del que desciendes por más caminos;
-  - el más antiguo;
-  - el que nació más lejos;
-  - la llegada más reciente;
-  - las parejas que eran parientes entre sí.
-- **Un abanico de 10 generaciones** que muestra qué lugares de tu árbol siguen vacíos.
-- **De dónde viene cada generación** y cómo queda tu árbol «en papel».
-- **Pistas para investigar:**
-  - ancestros sin padres;
-  - fechas imposibles;
-  - lugares mal ubicados;
-  - personas sin ninguna fuente.
-- **Castas y calidades coloniales**, con su significado, si tu árbol las registra.
+- **Your family's story, century by century:** how many were born, where, and which borders they crossed.
+- **Your four grandparents' branches**, each with its own geography, depth and immigrants.
+- **The routes that brought your family together:** Spain → Mexico, Italy → Argentina, Ireland → United States, or whichever your tree holds.
+- **Automatic findings:**
+  - the ancestor you descend from by the most paths ("pedigree collapse");
+  - your earliest ancestor;
+  - the furthest birthplace;
+  - the most recent arrival;
+  - couples who were related to each other.
+- **A 10-generation fan chart** that shows which slots of your tree are still empty.
+- **Where each generation came from**, and your tree's "on paper" mix.
+- **Research clues:**
+  - ancestors with no parents;
+  - impossible dates;
+  - misplaced coordinates;
+  - people with no sources.
+- **Colonial *casta* labels explained**, if your records have them.
 
-Todo queda en **un solo archivo HTML** que funciona sin internet y puedes guardar o enviar a tu familia.
-
----
-
-## La forma fácil: pídeselo a tu agente
-
-Si usas un asistente de programación (Claude Code, Codex, Cursor, Gemini CLI, Copilot u otro), no necesitas leer más.
-
-1. Descarga este repositorio: botón **Code → Download ZIP**, o `git clone`.
-2. Abre la carpeta con tu agente.
-3. Dile:
-
-> **Lee AGENTS.md y ayúdame a crear el atlas de mi familia.**
-
-El agente revisa que tengas Python, te muestra la demo y te pregunta de dónde vienen tus datos. Luego te guía para descargarlos, revisa el archivo, ubica los lugares y genera tu página. En [AGENTS.md](AGENTS.md) están las instrucciones que sigue, incluidas las reglas de privacidad.
-
-**Tu contraseña nunca pasa por el agente.** Si tus datos están en FamilySearch, el agente te pide que corras la descarga en tu propia terminal y que escribas ahí tu usuario y tu contraseña. El script se niega a correr si no está en una terminal tuya.
+Everything ends up in **one self-contained HTML file** that works offline, and that you can keep or send to your family. The page can be generated in English or Spanish.
 
 ---
 
-## Si prefieres hacerlo tú
+## The easy way: ask your AI agent
 
-Solo necesitas **Python 3.8 o más nuevo**. Construir el atlas no requiere instalar nada más.
+If you use a coding agent (Claude Code, Codex, Cursor, Gemini CLI, Copilot or another), you don't need to read further.
+
+1. Download this repository: **Code → Download ZIP**, or `git clone`.
+2. Open the folder with your agent.
+3. Tell it:
+
+> **Read AGENTS.md and help me create my family atlas.**
+
+The agent checks you have Python, shows you the demo and asks where your tree lives. Then it guides you through getting the data, checks the file, places your towns on the map and builds your page. [AGENTS.md](AGENTS.md) holds the instructions it follows, privacy rules included. The agent talks to you in your own language.
+
+**Your password never goes through the agent.** If your tree is on FamilySearch, the agent asks you to run the download in your own terminal and type your username and password there. The script refuses to run anywhere else.
+
+---
+
+## Doing it yourself
+
+You only need **Python 3.8 or newer**. Building the atlas installs nothing else.
 
 ```bash
-# 1. Prueba con la familia ficticia
-python3 atlas.py demo -o mis_datos/demo.html
+# 1. Try the fictional family
+python3 atlas.py demo --idioma en -o mis_datos/demo.html
 
-# 2. Consigue tu GEDCOM (ver abajo) y guárdalo como mis_datos/arbol.ged
+# 2. Get your GEDCOM file (see below) and save it as mis_datos/arbol.ged
 
-# 3. Revisa el archivo: quién es la raíz, cuántos ancestros, qué falta
-python3 atlas.py revisar mis_datos/arbol.ged
+# 3. Check the file: who the root person is, how many ancestors, what is missing
+python3 atlas.py check mis_datos/arbol.ged
 
-# 4. Si tu archivo no trae coordenadas (Ancestry, MyHeritage…), ubica los lugares
-python3 atlas.py ubicar mis_datos/arbol.ged
+# 4. If your file has no coordinates (Ancestry, MyHeritage…), place your towns
+python3 atlas.py geocode mis_datos/arbol.ged
 
-# 5. Genera tu atlas y ábrelo en el navegador
-python3 atlas.py construir mis_datos/arbol.ged -o mis_datos/atlas.html
+# 5. Build your atlas and open it in your browser
+python3 atlas.py build mis_datos/arbol.ged --idioma en -o mis_datos/atlas.html
 ```
 
-En Windows usa `py` en lugar de `python3`. La carpeta `mis_datos/` está excluida de git, para que tus datos no terminen en un repositorio por accidente.
+On Windows, use `py` instead of `python3`. The `mis_datos/` folder ("my data") is excluded from git, so your data never ends up in a repository by accident.
 
-### ¿De dónde saco mi GEDCOM?
+### Where do I get my GEDCOM?
 
-GEDCOM es el formato estándar para intercambiar árboles genealógicos. Casi todos los servicios lo exportan. En [guias/datos.md](guias/datos.md) están los pasos detallados de cada uno.
+GEDCOM is the standard format for exchanging family trees, and almost every service exports it. Step-by-step instructions for each service are in [guides/getting-your-data.md](guides/getting-your-data.md).
 
-| Dónde está tu árbol | Cómo obtenerlo |
+| Where your tree lives | How to get it |
 |---|---|
-| **FamilySearch** | `python3 descargar/familysearch.py` en tu terminal. Usa [getmyancestors](https://github.com/Linekio/getmyancestors), un programa libre y no oficial; descarga 10 generaciones o más e incluye coordenadas. |
-| **Ancestry** | Árboles → tu árbol → Configuración del árbol → Exportar árbol |
-| **MyHeritage** | Árbol genealógico → Administrar árboles → Exportar a GEDCOM |
-| **Gramps, RootsMagic, Family Tree Maker, Heredis…** | Archivo → Exportar → GEDCOM |
+| **FamilySearch** | Run `python3 descargar/familysearch.py` in your own terminal. It uses [getmyancestors](https://github.com/Linekio/getmyancestors), a free, unofficial program; it downloads 10 or more generations, coordinates included. |
+| **Ancestry** | Trees → your tree → Tree Settings → Export tree |
+| **MyHeritage** | Family tree → Manage trees → Export to GEDCOM |
+| **Gramps, RootsMagic, Family Tree Maker, Heredis…** | File → Export → GEDCOM |
 
-### Ver más generaciones (FamilySearch)
+### More generations (FamilySearch)
 
 ```bash
 python3 descargar/familysearch.py --ampliar 6
 ```
 
-Busca a los ancestros que se quedaron sin padres, baja 6 generaciones más sobre cada uno y las une con tu árbol. Puedes repetirlo hasta que el árbol de FamilySearch ya no tenga más.
+It finds the ancestors whose parents are missing, downloads 6 more generations above each one and merges them into your tree. Repeat it until FamilySearch has nothing more.
 
 ---
 
-## Opciones
+## Options
 
-| Opción de `construir` | Para qué sirve |
+| `build` option | What it does |
 |---|---|
-| `--raiz ID` | Elige la persona central: `@I12@`, un ID de FamilySearch (`fs:KWZQ-123`) o parte de su nombre. Para buscarla: `python3 atlas.py personas ARCHIVO --buscar Nombre`. |
-| `--familia "García López"` | Apellidos del encabezado |
-| `--titulo`, `--subtitulo` | Textos propios en lugar de los automáticos |
-| `--idioma en` | Página en inglés |
-| `--destacados archivo.txt` | Personas con nota propia, con la cadena que te une a ellas y su eslabón más débil. Ver [ejemplos/destacados_ficticios.txt](ejemplos/destacados_ficticios.txt). |
-| `--regiones archivo.json` | Agrupa estados o países en regiones históricas propias. Ver [ejemplos/regiones_ejemplo.json](ejemplos/regiones_ejemplo.json). |
-| `--max-regiones N` | Cuántas regiones tienen color propio, de 2 a 7 |
-| `--lugares archivo.csv` | Coordenadas propias. Por defecto se usa `lugares.csv` junto al GEDCOM. |
-| `--vivos mostrar` | Incluye nombres y fechas de personas vivas (ver Privacidad) |
+| `--raiz ID` | The central person: `@I12@`, a FamilySearch ID (`fs:KWZQ-123`) or part of their name. To find it: `python3 atlas.py people FILE --buscar Name`. |
+| `--familia "Smith Jones"` | Family name(s) for the header |
+| `--titulo`, `--subtitulo` | Your own title and subtitle instead of the automatic ones |
+| `--idioma en` | English page; `es` (the default) for Spanish |
+| `--destacados file.txt` | People to feature, each with your note, the chain that links you to them and its weakest link. See [ejemplos/destacados_ficticios.txt](ejemplos/destacados_ficticios.txt). |
+| `--regiones file.json` | Group states or countries into your own historical regions. See [ejemplos/regiones_ejemplo.json](ejemplos/regiones_ejemplo.json). |
+| `--max-regiones N` | How many regions get their own colour, 2 to 7 |
+| `--lugares file.csv` | Your own coordinates. By default, `lugares.csv` next to the GEDCOM is used. |
+| `--vivos mostrar` | Include names and dates of living people (see Privacy) |
 
-Otros comandos:
+Other commands:
 
-- `revisar`: diagnóstico en JSON.
-- `personas`: busca IDs.
-- `frontera`: IDs de FamilySearch de los ancestros sin padres.
-- `lugares`: anota en `lugares.csv` los lugares sin coordenadas, para llenarlos a mano.
-- `ubicar`: busca esos lugares en OpenStreetMap.
+- `check`: JSON diagnosis.
+- `people`: look up IDs.
+- `frontier`: FamilySearch IDs of the ancestors with no parents.
+- `places`: lists the places without coordinates in `lugares.csv`, so you can fill them in by hand.
+- `geocode`: looks those places up on OpenStreetMap.
 
-Para ver todas las opciones: `python3 atlas.py --help`.
+Every command also has a Spanish name (`construir`, `revisar`, `personas`, `frontera`, `lugares`, `ubicar`). The program's messages are in Spanish. For the full list of options: `python3 atlas.py --help`.
 
-## Privacidad
+## Privacy
 
-- **Todo corre en tu computadora.** Construir el atlas no se conecta a internet. Las únicas conexiones son dos pasos que tú eliges:
-  - la descarga de FamilySearch;
-  - `ubicar`, que manda a OpenStreetMap **solo el texto de los lugares**, como «Cerralvo, Nuevo León, México». Nunca manda nombres de personas ni fechas. Siempre pregunta antes.
-- **Las personas vivas se ocultan por defecto.** Se considera viva a quien no tiene registro de muerte y nació hace menos de 100 años. En la página aparece como «tu madre» o «tu abuelo», sin nombre, con la década en lugar del año y el estado en lugar del pueblo.
-- **Tu contraseña de FamilySearch** solo la escribes tú, en tu terminal, cuando getmyancestors la pide. No se guarda en ningún archivo.
-- **El HTML que generas sí contiene los nombres de tus ancestros.** Compártelo con quien tú quieras. Si lo publicas en internet, recuerda que los árboles en línea pueden tener errores sobre personas reales.
+- **Everything runs on your computer.** Building the atlas never connects to the internet. The only connections are two steps you choose:
+  - the FamilySearch download;
+  - `geocode`, which sends OpenStreetMap **only the text of each place**, like "Cerralvo, Nuevo León, México". It never sends names or dates, and it always asks first.
+- **Living people are hidden by default.** Anyone with no death record who was born less than 100 years ago counts as living. On the page they appear as "your mother" or "your grandfather", with no name, the decade instead of the year, and the state instead of the town.
+- **Your FamilySearch password** is typed only by you, in your terminal, when getmyancestors asks for it. It is never saved to a file.
+- **The HTML you build does contain your ancestors' names.** Share it with whoever you like. If you publish it online, remember that online trees can contain errors about real people.
 
-## Cómo funciona
+## How it works
 
-1. **Lee el GEDCOM.**
-   - Acepta las versiones 5.5 y 5.5.1, en UTF-8, ANSEL o Windows-1252.
-   - Entiende fechas en español, inglés, francés y portugués, y las aproximadas.
-2. **Calcula tus ancestros directos.**
-   - Para cada uno obtiene la generación y cuántos caminos llevan a él. En comunidades pequeñas una misma persona aparece muchas veces: es el «colapso de pedigrí».
-   - Calcula la cadena más corta que te une con cada ancestro.
-3. **Ubica cada lugar.**
-   - Usa las coordenadas del archivo solo si coinciden con el texto. Si una coordenada de «Monterrey, Nuevo Reino de León» cae en España, la descarta.
-   - Reconoce nombres históricos como Nueva España, Nueva Galicia, Reino de Castilla o British Colonial America.
-   - Corrige errores frecuentes de los árboles colaborativos.
-4. **Agrupa por regiones.**
-   - Divide tu país en estados o provincias, y cada país extranjero cuenta como una región.
-   - Las 7 regiones con más ancestros reciben un color revisado para ser distinguible con daltonismo.
-5. **Genera un solo HTML** con los datos, el mapa base, D3 y el código de la página.
+1. **Reads the GEDCOM.**
+   - Accepts versions 5.5 and 5.5.1, in UTF-8, UTF-16, ANSEL or Windows-1252.
+   - Understands dates in Spanish, English, French and Portuguese, approximate ones included.
+2. **Works out your direct ancestors.**
+   - For each one it finds the generation and how many paths lead to them. In small communities the same person appears many times: that is "pedigree collapse".
+   - It also finds the shortest chain linking you to each ancestor.
+3. **Places every town.**
+   - It uses the file's coordinates only if they match the place text. If a coordinate for "Monterrey, Nuevo Reino de León" lands in Spain, it is dropped.
+   - It recognises historical names like New Spain, Nueva Galicia, Kingdom of Castile or British Colonial America.
+   - It corrects common errors in collaborative trees.
+4. **Groups them into regions.**
+   - Your home country is split into states or provinces; each foreign country counts as one region.
+   - The 7 regions with the most ancestors get colours chosen to stay distinguishable with colour blindness.
+5. **Writes a single HTML file** with the data, the base map, D3 and the page's code.
 
 ```
-atlas/           el programa (Python, sin dependencias)
-  plantilla/     la página: index.html, estilo.css, app.js
-  recursos/      mapa base, nombres de lugares, alias históricos, sucesos, castas
-  vendor/        D3 y topojson-client
-descargar/       descarga desde FamilySearch
-ejemplos/        familia ficticia y archivos de ejemplo
-guias/           cómo obtener tus datos
-herramientas/    regenerar la demo y el mapa base
-pruebas/         pruebas automáticas
-docs/            la demo publicada
+atlas/           the program (Python, no dependencies)
+  plantilla/     the page: index.html, estilo.css, app.js
+  recursos/      base map, place names, historical aliases, events, castas
+  vendor/        D3 and topojson-client
+descargar/       FamilySearch download
+ejemplos/        fictional family and example files
+guides/          how to get your data
+herramientas/    regenerate the demo and the base map
+pruebas/         automated tests
+docs/            the published demo
 ```
 
-## Contribuir
+The code and its comments are in Spanish; the documentation is in English and Spanish.
 
-Tu ayuda sirve sobre todo en tres frentes:
+## Contributing
 
-- **Alias históricos** de tu región, en [atlas/recursos/alias_historicos.csv](atlas/recursos/alias_historicos.csv).
-- **Sucesos** de tu país, en [atlas/recursos/eventos.json](atlas/recursos/eventos.json).
-- **Fechas de fundación** de ciudades, en [atlas/recursos/fundaciones.csv](atlas/recursos/fundaciones.csv).
+The most useful contributions:
 
-Antes de proponer un cambio, corre `python3 -m unittest discover pruebas`. Nunca incluyas árboles de personas reales en el repositorio: para probar, usa la familia ficticia (`herramientas/generar_demo.py`).
+- **Historical place names** from your region, in [atlas/recursos/alias_historicos.csv](atlas/recursos/alias_historicos.csv).
+- **Historical events** for your country, in [atlas/recursos/eventos.json](atlas/recursos/eventos.json).
+- **Town founding dates**, in [atlas/recursos/fundaciones.csv](atlas/recursos/fundaciones.csv).
 
-## Créditos y licencia
+Before you open a pull request, run `python3 -m unittest discover pruebas`. Never add trees of real people to the repository: to test, use the fictional family (`herramientas/generar_demo.py`).
 
-Código bajo licencia [MIT](LICENSE). Mapa base de [Natural Earth](https://www.naturalearthdata.com/) (dominio público). Gráficas con [D3](https://d3js.org/) y [topojson-client](https://github.com/topojson/topojson-client) (ISC). La descarga de FamilySearch usa [getmyancestors](https://github.com/Linekio/getmyancestors) (GPL-3.0), que se instala aparte y no se incluye aquí. La búsqueda de lugares usa [OpenStreetMap Nominatim](https://nominatim.org/) (datos © colaboradores de OpenStreetMap, ODbL). Más detalles en [CREDITOS.md](CREDITOS.md).
+## Credits and licence
 
-*English version: [README.en.md](README.en.md).*
+Code under the [MIT](LICENSE) licence.
+
+- Base map: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+- Charts: [D3](https://d3js.org/) and [topojson-client](https://github.com/topojson/topojson-client) (ISC).
+- FamilySearch download: [getmyancestors](https://github.com/Linekio/getmyancestors) (GPL). It is installed separately and not included here.
+- Place lookup: [OpenStreetMap Nominatim](https://nominatim.org/) (data © OpenStreetMap contributors, ODbL).
+
+More details in [CREDITS.md](CREDITS.md).
+
+*Versión en español: [README.es.md](README.es.md).*

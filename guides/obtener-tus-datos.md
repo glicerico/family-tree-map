@@ -1,5 +1,7 @@
 # Cómo obtener tu árbol en formato GEDCOM
 
+*In English: [getting-your-data.md](getting-your-data.md).*
+
 GEDCOM (`.ged`) es el formato estándar para intercambiar árboles genealógicos. Guárdalo como `mis_datos/arbol.ged` dentro de esta carpeta; `mis_datos/` nunca se sube a git.
 
 Después corre `python3 atlas.py revisar mis_datos/arbol.ged`. Si dice que faltan coordenadas, pasa a [Lugares sin coordenadas](#lugares-sin-coordenadas).

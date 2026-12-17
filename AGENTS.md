@@ -1,188 +1,192 @@
-# AGENTS.md — instrucciones para agentes de IA
+# AGENTS.md — instructions for AI agents
 
-Tu tarea: ayudar a una persona a crear **el atlas de su familia**, una página HTML con un mapa animado, a partir de su árbol genealógico. Lo más probable es que la persona no programe. Háblale en su idioma, con frases cortas y sin jerga. Haz tú todos los pasos que puedas y pídele solo lo que solo ella puede hacer.
+Your job: help a person build **their family atlas**, a single HTML page with an animated map, from their family tree. They most likely don't program.
 
-## Reglas que no se rompen
+- **Talk to them in their own language** (this repo serves many Spanish speakers).
+- Use short sentences and no jargon.
+- Do every step you can yourself. Ask them only for what only they can do.
 
-1. **Nunca pidas, leas, escribas ni guardes contraseñas.**
-   - La descarga de FamilySearch la corre la persona en **su propia terminal**. Ahí escribe su usuario y su contraseña cuando getmyancestors los pide.
-   - `descargar/familysearch.py` se niega a correr sin una terminal interactiva. No intentes sortearlo:
-     - nada de `-p` ni `--password`;
-     - nada de `--save-settings`;
-     - no le pases la contraseña por tubería, variable de entorno ni `expect`.
-   - Si la persona te escribe su contraseña en el chat, dile que no hacía falta y que conviene cambiarla.
-2. **Los datos de la persona son privados.**
-   - El GEDCOM, el atlas generado y `lugares.csv` van en `mis_datos/`, que git ignora.
-   - Nunca los agregues a un commit ni los subas a un issue, gist, pastebin u otro servicio.
-   - Nunca copies nombres de ancestros a archivos fuera de `mis_datos/`.
-3. **Las personas vivas se ocultan** (es el valor por defecto). Usa `--vivos mostrar` solo si la persona lo pide explícitamente y después de explicarle que la página incluirá nombres y fechas de gente viva.
-4. **`ubicar` se conecta a internet.** Envía a OpenStreetMap Nominatim el texto de cada lugar; no envía nombres de personas ni fechas.
-   - **Pide permiso antes** y explica qué se envía. Solo con el permiso de la persona agrega `--si`.
-   - No lo corras en paralelo ni lo modifiques para ir más rápido: las normas de Nominatim piden una consulta por segundo como máximo.
-5. **No publiques la página** (GitHub Pages, Netlify, un gist u otro sitio) si la persona no lo pide. Si lo pide, recuérdale que la página contiene los nombres de sus ancestros.
+The program's commands and messages are in Spanish. Every command has an English alias, and you translate for the person.
 
-## Paso a paso
+## Rules you never break
 
-### 0. Preparar
+1. **Never ask for, read, write or store passwords.**
+   - The person runs the FamilySearch download **in their own terminal** and types their username and password there, when getmyancestors asks.
+   - `descargar/familysearch.py` refuses to run without an interactive terminal. Don't try to get around it:
+     - no `-p` or `--password`;
+     - no `--save-settings`;
+     - no piping, environment variables or `expect`.
+   - If they paste their password into the chat anyway, tell them it wasn't needed and that they should change it.
+2. **Their data is private.**
+   - The GEDCOM, the generated atlas and `lugares.csv` live in `mis_datos/`, which git ignores.
+   - Never commit them, and never upload them to an issue, gist, pastebin or any other service.
+   - Never copy ancestors' names into files outside `mis_datos/`.
+3. **Living people stay hidden**, which is the default. Use `--vivos mostrar` only if the person explicitly asks for it, after you explain that the page will then include names and dates of living people.
+4. **`geocode` goes online.** It sends each place's text to OpenStreetMap Nominatim; it never sends people's names or dates.
+   - **Ask permission first** and say what is sent. Add `--si` only once they agree.
+   - Don't run it in parallel or change it to go faster: Nominatim's policy allows at most one request per second.
+5. **Don't publish the page** (GitHub Pages, Netlify, a gist or any other site) unless the person asks. If they ask, remind them that the page contains their ancestors' names.
 
-- Comprueba Python: `python3 --version` (en Windows, `py --version`). Se necesita 3.8 o más nuevo.
-- Construir el atlas no requiere instalar nada: no hay dependencias.
-- Si falta Python, ayúdale a instalarlo desde python.org o con el gestor de paquetes de su sistema.
-- Trabaja siempre desde la raíz de este repositorio.
+## Step by step
 
-### 1. Enseñar la demo
+### 0. Set up
+
+- Check Python: `python3 --version` (on Windows, `py --version`). Version 3.8 or newer is needed.
+- Building the atlas installs nothing: there are no dependencies.
+- If Python is missing, help them install it from python.org or their system's package manager.
+- Always work from the root of this repository.
+
+### 1. Show the demo
 
 ```bash
-python3 atlas.py demo -o mis_datos/demo.html
+python3 atlas.py demo -o mis_datos/demo.html            # add --idioma en for an English page
 ```
 
-Ábrela por la persona: `open` en macOS, `xdg-open` en Linux, `start` en Windows. Si no puedes abrirla, dale la ruta. Explícale en dos frases qué verá: un mapa que se anima siglo a siglo, que puede arrastrar y acercar, y debajo los capítulos, ramas, rutas y hallazgos. La familia de la demo es ficticia.
+Open it for them: `open` on macOS, `xdg-open` on Linux, `start` on Windows. If you can't, give them the path. Explain in two sentences what they will see: a map that animates century by century, which they can drag and zoom, and below it chapters, branches, routes and findings. The demo family is fictional.
 
-### 2. Preguntar de dónde vienen sus datos
+Ask which language they want their page in. Pass `--idioma en` for English; the default is Spanish.
 
-Pregúntale dónde tiene su árbol:
+### 2. Ask where their tree lives
 
-- **Ya tiene un archivo `.ged`:** pídele la ruta y cópialo a `mis_datos/arbol.ged`.
-- **FamilySearch:** sigue el paso 3.
-- **Ancestry, MyHeritage, Findmypast, Geni u otro programa** (Gramps, RootsMagic, Family Tree Maker, Heredis, MacFamilyTree…): dale los pasos de [guias/datos.md](guias/datos.md) para exportar un GEDCOM. Cuando lo tenga, cópialo a `mis_datos/arbol.ged`.
+- **They already have a `.ged` file:** ask for the path and copy it to `mis_datos/arbol.ged`.
+- **FamilySearch:** go to step 3.
+- **Ancestry, MyHeritage, Findmypast, Geni or a desktop program** (Gramps, RootsMagic, Family Tree Maker, Heredis, MacFamilyTree…): give them the steps in [guides/getting-your-data.md](guides/getting-your-data.md) to export a GEDCOM. When they have it, copy it to `mis_datos/arbol.ged`.
 
-### 3. Descargar de FamilySearch (lo hace la persona)
+### 3. FamilySearch download (the person does this)
 
-Explícale, sin alarmar:
+Explain, without alarming them:
 
-- Se usa **getmyancestors**, un programa libre y no oficial. Se conecta con su cuenta como si fuera ella en el navegador.
-- Se instala en un entorno aparte (`.venv-descarga/`), con la versión fija 1.2.0.
-- Su contraseña la escribe ella y no se guarda.
-- FamilySearch tuvo una descarga oficial de hasta 8 generaciones, pero ya no está disponible.
+- It uses **getmyancestors**, a free, unofficial program that logs in with their account the way they would in the browser.
+- It is installed in a separate environment (`.venv-descarga/`), pinned to version 1.2.0.
+- They type their password themselves and it is not saved.
+- FamilySearch used to offer an official export of up to 8 generations, but it is no longer available.
 
-Pídele que **abra una terminal en la carpeta del repositorio** y escriba:
+Ask them to **open a terminal in the repository folder** and type:
 
 ```bash
 python3 descargar/familysearch.py
 ```
 
-En Windows: `py descargar\familysearch.py`. El script pregunta cuántas generaciones bajar; 10 es un buen comienzo. Según el tamaño del árbol tarda de 5 a 40 minutos.
+On Windows: `py descargar\familysearch.py`. The script asks how many generations to download (10 is a good start; the prompts are in Spanish). Depending on the size of the tree it takes 5 to 40 minutes.
 
-- **Claude Code:** el prefijo `!` no sirve para este paso, porque no da una terminal interactiva para la contraseña. Tiene que ser una terminal aparte.
-- **Al terminar:** pídele que te avise («listo») y comprueba que exista `mis_datos/arbol.ged`.
-- **Si falla:** lee `mis_datos/descarga.log` y busca el error. Puede ser una contraseña equivocada, la conexión o un límite de FamilySearch.
+- **Claude Code:** the `!` prefix does not give an interactive terminal for the password, so it has to be a separate terminal.
+- **When it finishes:** ask them to tell you, then check that `mis_datos/arbol.ged` exists.
+- **If it fails:** read `mis_datos/descarga.log` for the error. It is usually a wrong password, the connection or a FamilySearch rate limit.
 
-### 4. Revisar el archivo
-
-```bash
-python3 atlas.py revisar mis_datos/arbol.ged
-```
-
-Devuelve un JSON. Si `ok` es `false` o hay `avisos` graves, resuélvelos antes de seguir:
-
-- **Confirma la raíz.** El atlas se construye desde `raiz.nombre`: pregúntale si es ella (o la persona que quiere poner al centro).
-  - Si no lo es: `python3 atlas.py personas mis_datos/arbol.ged --buscar "Nombre"` y luego usa `--raiz @I123@` o `--raiz fs:XXXX-XXX` en todos los comandos.
-- **`raiz_sin_padres`:** la raíz elegida casi seguro está mal. Busca la correcta como en el punto anterior.
-- **`lugares_vagos` o `pocos_lugares`:** su archivo no trae coordenadas (pasa con Ancestry, MyHeritage y casi todos los programas). Sin coordenadas el mapa solo muestra círculos por estado, sin las líneas de migración. Ofrécele el paso 5.
-- **`pocos_ancestros`:** el atlas lucirá vacío. Sugiérele bajar más generaciones (paso 9).
-
-### 5. Ubicar los lugares (solo si hace falta y con permiso)
-
-Pide permiso y luego corre:
+### 4. Check the file
 
 ```bash
-python3 atlas.py ubicar mis_datos/arbol.ged --si
+python3 atlas.py check mis_datos/arbol.ged
 ```
 
-- **Qué se envía:** solo el texto de cada lugar, por ejemplo «Cerralvo, Nuevo León, México», a OpenStreetMap.
-- **Cuánto tarda:** como un segundo por lugar distinto (500 lugares, unos 10 minutos). Avísale antes.
-- **Dónde queda:** en `mis_datos/lugares.csv`, que `construir` usa automáticamente.
-- **Si se interrumpe:** vuelve a correrlo. Retoma donde quedó.
-- **Lo que no encuentra:** queda con `fuente=sin-resultado`. Si son pocos y frecuentes, puedes buscar tú sus coordenadas y llenar `lat` y `lon` en el CSV. No adivines: si no estás seguro, déjalo vacío.
+It prints JSON. If `ok` is `false` or there are serious `avisos` (warnings), fix them before going on:
 
-### 6. Construir
+- **Confirm the root.** The atlas is built around `raiz.nombre`: ask them whether that is them, or the person they want at the centre.
+  - If not: `python3 atlas.py people mis_datos/arbol.ged --buscar "Name"`, then pass `--raiz @I123@` or `--raiz fs:XXXX-XXX` to every command.
+- **`raiz_sin_padres`:** the chosen root is almost certainly wrong. Find the right one as above.
+- **`lugares_vagos` or `pocos_lugares`:** their file has no coordinates (true of Ancestry, MyHeritage and most programs). Without coordinates the map shows only circles per state, with no migration lines. Offer step 5.
+- **`pocos_ancestros`:** the atlas will look empty. Suggest downloading more generations (step 9).
+
+### 5. Place the towns (only if needed, with permission)
+
+Ask permission, then run:
 
 ```bash
-python3 atlas.py construir mis_datos/arbol.ged -o mis_datos/atlas.html
+python3 atlas.py geocode mis_datos/arbol.ged --si
 ```
 
-Agrega `--raiz …` si cambió la raíz. Opciones útiles: pregúntale el apellido de la familia o deduce los dos apellidos de la raíz si es obvio.
+- **What is sent:** only each place's text, like "Cerralvo, Nuevo León, México", to OpenStreetMap.
+- **How long:** about one second per distinct place (500 places, about 10 minutes). Tell them first.
+- **Where it goes:** `mis_datos/lugares.csv`, which `build` uses automatically.
+- **If it is interrupted:** run it again; it resumes where it stopped.
+- **What it can't find:** the place is left with `fuente=sin-resultado`. If a few frequent ones are missing, you can look up their coordinates and fill in `lat` and `lon` in the CSV. Don't guess: if you're unsure, leave them empty.
 
-- `--familia "Apellido Apellido"`
-- `--idioma en`
+### 6. Build
+
+```bash
+python3 atlas.py build mis_datos/arbol.ged -o mis_datos/atlas.html
+```
+
+Add `--raiz …` if you changed the root, and `--idioma en` for English. Other useful options: ask for the family name, or infer it from the root's surnames if it's obvious.
+
+- `--familia "Surname Surname"`
 - `--titulo "…"`
 
-Tarda segundos. Abre la página.
+It takes seconds. Open the page.
 
-### 7. Contarle lo que encontró
+### 7. Tell them what you found
 
-Usa el JSON de `revisar` para darle 3 o 4 datos concretos que le den ganas de explorar. Por ejemplo:
+Use the JSON from `check` to give them 3 or 4 concrete facts that make them want to explore. For example:
 
-- cuántos ancestros y generaciones tiene;
-- el año más antiguo;
-- de qué países vienen;
-- quién es el ancestro con más caminos.
+- how many ancestors and generations they have;
+- the earliest year;
+- the countries they come from;
+- the ancestor with the most paths.
 
-Dile cómo usar la página:
+Tell them how to use the page:
 
-- **Mapa:** arrastrar para moverlo; Ctrl + rueda o pellizcar para acercar; los botones + y −.
-- **Vistas:** los botones de vistas; «Seguir la historia con la cámara».
-- **Personas:** tocar un punto para ver su ficha; el buscador arriba a la derecha.
-- **Recorridos:** «Ver este siglo en el mapa» en cada capítulo.
+- **Map:** drag to move it; Ctrl + scroll or pinch to zoom; the + and − buttons.
+- **Views:** the view buttons; "follow the story with the camera".
+- **People:** tap a dot to see that person's details; the search box at the top right.
+- **Tours:** "show this century on the map" in each chapter.
 
-Si puedes tomar capturas de pantalla, revisa que la página se vea bien.
+If you can take screenshots, check that the page looks right.
 
-### 8. Personalizar (si quiere)
+### 8. Personalise (if they want)
 
-- **Personas destacadas:** un conquistador, un fundador, alguien de quien se habla en la familia. Crea `mis_datos/destacados.txt` con el formato de [ejemplos/destacados_ficticios.txt](ejemplos/destacados_ficticios.txt), una por línea: `ID o nombre | nota`. Luego usa `--destacados mis_datos/destacados.txt`. La página muestra la cadena que lo une con esa persona y el eslabón con menos fuentes.
-- **Regiones históricas:** por ejemplo, juntar los estados del noreste. Crea un JSON como [ejemplos/regiones_ejemplo.json](ejemplos/regiones_ejemplo.json) y usa `--regiones`. Los códigos de estado son ISO 3166-2 (`MX-NLE`, `ES-SE`, `US-TX`).
-- **Corregir un lugar:** edita `mis_datos/lugares.csv`. La columna `lugar` debe ser idéntica al texto del GEDCOM.
+- **Featured people:** a conquistador, a founder, someone the family talks about. Create `mis_datos/destacados.txt` in the format of [ejemplos/destacados_ficticios.txt](ejemplos/destacados_ficticios.txt), one per line: `ID or name | note`. Then use `--destacados mis_datos/destacados.txt`. The page shows the chain that links them to that person and the link with the fewest sources.
+- **Historical regions:** for example, grouping the north-eastern states together. Create a JSON like [ejemplos/regiones_ejemplo.json](ejemplos/regiones_ejemplo.json) and use `--regiones`. State codes are ISO 3166-2 (`MX-NLE`, `ES-SE`, `US-TX`).
+- **Fixing a place:** edit `mis_datos/lugares.csv`. The `lugar` column must match the GEDCOM text exactly.
 
-### 9. Más generaciones (FamilySearch)
+### 9. More generations (FamilySearch)
 
-Pídele que corra en su terminal:
+Ask them to run, in their terminal:
 
 ```bash
 python3 descargar/familysearch.py --ampliar 6
 ```
 
-Baja 6 generaciones más sobre cada ancestro sin padres y lo une al árbol; la versión anterior se guarda en `mis_datos/arbol_anterior.ged`. Después repite los pasos 4 a 6. Se puede repetir mientras FamilySearch tenga más.
+It downloads 6 more generations above every ancestor with no parents and merges them into the tree; the previous version is kept in `mis_datos/arbol_anterior.ged`. Then repeat steps 4 to 6. They can repeat this as long as FamilySearch has more.
 
-### 10. Compartir
+### 10. Sharing
 
-- La página es un solo archivo HTML que funciona sin internet. La persona puede enviarlo por correo, WhatsApp o una memoria USB.
-- Las personas vivas aparecen sin nombre: como «tu madre», con la década y no el año exacto.
-- Si quiere publicarla en internet, ayúdale solo si lo pide (regla 5).
+- The page is a single HTML file that works offline. They can send it by email, WhatsApp or a USB stick.
+- Living people appear without names: as "your mother", with the decade instead of the exact year.
+- If they want it online, help only if they ask (rule 5).
 
-## Referencia de comandos
+## Command reference
 
-| Comando | Qué hace |
+| Command (Spanish alias) | What it does |
 |---|---|
-| `python3 atlas.py demo [-o archivo]` | Página de ejemplo con la familia ficticia |
-| `python3 atlas.py revisar ARCHIVO [--raiz R]` | Diagnóstico JSON: raíz, ancestros, generaciones, lugares, avisos, siguiente paso. Sale con código 1 si hay un problema grave. |
-| `python3 atlas.py personas ARCHIVO --buscar TEXTO` | Lista personas con su ID del GEDCOM y de FamilySearch |
-| `python3 atlas.py construir ARCHIVO [opciones]` | Genera la página. Ver `--help`. |
-| `python3 atlas.py ubicar ARCHIVO --si` | Busca coordenadas en OpenStreetMap; solo con permiso |
-| `python3 atlas.py lugares ARCHIVO` | Anota en `lugares.csv` los lugares sin coordenadas, para llenarlos a mano |
-| `python3 atlas.py frontera ARCHIVO` | IDs de FamilySearch de los ancestros sin padres |
-| `python3 descargar/familysearch.py [N] [--ampliar N]` | Descarga de FamilySearch; solo la persona, en su terminal |
+| `python3 atlas.py demo [-o file] [--idioma en]` | Example page with the fictional family |
+| `python3 atlas.py check FILE [--raiz R]` (`revisar`) | JSON diagnosis: root, ancestors, generations, places, warnings, next step. Exits with code 1 on a serious problem. |
+| `python3 atlas.py people FILE --buscar TEXT` (`personas`) | Lists people with their GEDCOM and FamilySearch IDs |
+| `python3 atlas.py build FILE [options]` (`construir`) | Builds the page. See `--help`. |
+| `python3 atlas.py geocode FILE --si` (`ubicar`) | Looks up coordinates on OpenStreetMap; only with permission |
+| `python3 atlas.py places FILE` (`lugares`) | Lists in `lugares.csv` the places without coordinates, to fill in by hand |
+| `python3 atlas.py frontier FILE` (`frontera`) | FamilySearch IDs of the ancestors with no parents |
+| `python3 descargar/familysearch.py [N] [--ampliar N]` | FamilySearch download; only the person, in their own terminal |
 
-Todos los comandos aceptan nombres en inglés: `build`, `check`, `people`, `places`, `geocode`, `frontier`.
+## Common problems
 
-## Problemas frecuentes
-
-| Síntoma | Qué hacer |
+| Symptom | What to do |
 |---|---|
-| `La raíz … es ambigua` | Usa `personas --buscar` y pasa el ID exacto con `--raiz` |
-| El mapa casi no tiene líneas | Faltan coordenadas: paso 5 |
-| Un pueblo aparece en otro país | Corrige su fila en `mis_datos/lugares.csv`, o agrégala con lat y lon correctas |
-| `UnicodeDecodeError` o nombres con caracteres raros | El lector detecta UTF-8, UTF-16, ANSEL y Windows-1252; si aun así falla, pide a la persona que exporte de nuevo eligiendo UTF-8 |
-| La descarga de FamilySearch se corta | Volver a correrla; revisar `mis_datos/descarga.log` |
-| La página pesa mucho (más de 15 MB) | Es normal con más de 10,000 ancestros; funciona igual |
+| `La raíz … es ambigua` (ambiguous root) | Use `people --buscar` and pass the exact ID with `--raiz` |
+| The map has almost no lines | Coordinates are missing: step 5 |
+| A town shows up in another country | Fix its row in `mis_datos/lugares.csv`, or add it with the correct lat and lon |
+| Garbled accents in names | The reader detects UTF-8, UTF-16, ANSEL and Windows-1252. If it still fails, ask them to export again choosing UTF-8. |
+| The FamilySearch download stops | Run it again; check `mis_datos/descarga.log` |
+| The page is heavy (over 15 MB) | Normal with more than 10,000 ancestors; it still works |
 
-## Si vas a modificar el código
+## If you change the code
 
-- **Estructura:**
-  - `atlas/` es Python sin dependencias: `gedcom.py` lee el GEDCOM, `geo.py` ubica los lugares, `modelo.py` calcula todo, `pagina.py` arma el HTML.
-  - La página está en `atlas/plantilla/`: `index.html`, `estilo.css` y `app.js` (D3, canvas).
-  - Los textos fijos del HTML van como `[[español|English]]`; los de `app.js` usan `tr('es','en')`.
-- **Pruebas:** `python3 -m unittest discover pruebas`.
-- **Datos de prueba:**
-  - Usa solo la familia ficticia (`herramientas/generar_demo.py` la regenera).
-  - Nunca subas árboles de personas reales.
-- **Demo publicada:** `python3 atlas.py demo -o docs/index.html`.
+- **Layout:**
+  - `atlas/` is dependency-free Python: `gedcom.py` reads the GEDCOM, `geo.py` places towns, `modelo.py` computes everything, `pagina.py` assembles the HTML.
+  - The page lives in `atlas/plantilla/`: `index.html`, `estilo.css` and `app.js` (D3 on a canvas).
+  - Fixed text in the HTML is written as `[[español|English]]`; in `app.js`, as `tr('es','en')`.
+  - Code and comments are in Spanish: keep that convention.
+- **Tests:** `python3 -m unittest discover pruebas`.
+- **Test data:**
+  - Use only the fictional family (`herramientas/generar_demo.py` regenerates it).
+  - Never commit real people's trees.
+- **Published demos:** `python3 atlas.py demo -o docs/index.html` and `python3 atlas.py demo --idioma en -o docs/en.html`.
