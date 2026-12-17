@@ -316,7 +316,9 @@ def principal(argv=None):
     d.add_argument("--idioma", choices=["es", "en"], default="es")
     d.set_defaults(fn=lambda a: cmd_construir(argparse.Namespace(
         gedcom=os.path.join(RAIZ_REPO, "ejemplos", "familia_ficticia.ged"), salida=a.salida, raiz=None,
-        idioma=a.idioma, titulo=None, subtitulo=None, familia=None, vivos="ocultar", regiones=None,
+        idioma=a.idioma, titulo=None, familia=None, vivos="ocultar", regiones=None,
+        subtitulo=("Familia ficticia de ejemplo · Atlas ancestral" if a.idioma == "es"
+                   else "Fictional example family · Atlas ancestral"),
         max_regiones=7, destacados=os.path.join(RAIZ_REPO, "ejemplos", "destacados_ficticios.txt"),
         lugares=None, json=None)))
 
