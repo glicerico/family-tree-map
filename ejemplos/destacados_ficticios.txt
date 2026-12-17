@@ -1,0 +1,3 @@
+# Personas a destacar en el atlas: una por línea, "ID o nombre | nota".
+# El ID puede ser el del GEDCOM (@I12@) o el de FamilySearch (fs:XXXX-XXX).
+Lorenzo Treviño Ayala | Llegó de Monterrey a Zacatecas. En el archivo, su lugar de nacimiento venía ubicado en León, España: el atlas lo corrige. (Persona ficticia.)

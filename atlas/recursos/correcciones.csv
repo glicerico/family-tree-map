@@ -1,0 +1,24 @@
+# Coordenadas conocidas para lugares que suelen venir mal geocodificados (p. ej. pueblos del
+# "Nuevo Reino de León" ubicados en León, España). Se aplican solo si la coordenada original
+# está a más de 150 km. "patron" es una expresión regular sobre el texto normalizado del lugar
+# (minúsculas, sin acentos). Agrega las tuyas en un archivo aparte con --lugares.
+patron,lat,lon,nombre
+monte?r+ey.*(nuevo (reino de )?leon|\bn l\b|nueva espana),25.6714,-100.3086,"Monterrey, N. L."
+^cadereyta.*(leon|\bn l\b|nueva espana),25.592,-99.997,"Cadereyta, N. L."
+^cerralvo,26.089,-99.614,"Cerralvo, N. L."
+^lampazos,27.025,-100.509,"Lampazos, N. L."
+^(sabinas hidalgo|villa de sabinas),26.508,-100.177,"Sabinas Hidalgo, N. L."
+^(linares).*(leon|\bn l\b|nueva espana),24.858,-99.567,"Linares, N. L."
+^(salinas victoria|salinas).*(leon|\bn l\b),25.963,-100.292,"Salinas Victoria, N. L."
+^(saltillo).*(coahuila|nueva vizcaya|nueva espana|nuevo reino),25.423,-101.005,"Saltillo, Coah."
+^monclova,26.907,-101.421,"Monclova, Coah."
+onate.*san gabriel|san gabriel.*nuevo mexico,36.05,-106.07,"San Gabriel, Nuevo México"
+^nochistlan,21.364,-102.846,"Nochistlán, Zac."
+yecora.*sonora,28.371,-108.927,"Yécora, Son."
+\bguadalcazar\b,22.618,-100.398,"Guadalcázar, S. L. P."
+tenochtitlan|\b(ciudad|cuidad) de mexico\b|^mexico city|^mexico d f,19.433,-99.133,"Ciudad de México"
+^mapimi,25.833,-103.85,"Mapimí, Dgo."
+^armadillo,22.24,-100.65,"Armadillo de los Infante, S. L. P."
+^(alcazar de )?santo domingo.*(espanola|hispaniola|dominicana|nueva espana|indias),18.473,-69.89,"Santo Domingo"
+^(la )?(isla )?(espanola|hispaniola)\b,18.9,-70.4,"La Española"
+^anguiano,42.263,-2.765,"Anguiano, La Rioja"

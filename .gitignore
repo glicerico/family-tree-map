@@ -1,0 +1,23 @@
+# Datos personales: nunca al repositorio
+mis_datos/
+*.ged
+!ejemplos/familia_ficticia.ged
+*.gedcom
+lugares.csv
+lugares_pendientes.csv
+frontera*.txt
+*.log
+.settings
+
+# Páginas generadas fuera de docs/
+*.html
+!atlas/plantilla/index.html
+!docs/index.html
+
+# Entornos y caché
+.venv/
+.venv-descarga/
+venv/
+__pycache__/
+*.pyc
+.DS_Store

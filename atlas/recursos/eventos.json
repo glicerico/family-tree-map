@@ -1,0 +1,181 @@
+{
+ "_nota": "Sucesos que se marcan en la línea de tiempo. Se eligen los del país donde nació la raíz y los de los países con más ancestros. Formato: [año, texto en español, texto en inglés].",
+ "*": [
+  [1347, "La peste negra llega a Europa (1347–1351)", "The Black Death reaches Europe (1347–1351)"],
+  [1492, "Colón llega a América", "Columbus reaches the Americas"],
+  [1914, "Primera Guerra Mundial (1914–1918)", "World War I (1914–1918)"],
+  [1918, "Pandemia de gripe de 1918", "1918 influenza pandemic"],
+  [1939, "Segunda Guerra Mundial (1939–1945)", "World War II (1939–1945)"]
+ ],
+ "MX": [
+  [1521, "Caída de México-Tenochtitlan", "Fall of Tenochtitlan"],
+  [1535, "Se establece el Virreinato de la Nueva España", "The Viceroyalty of New Spain is established"],
+  [1546, "Se descubre plata en Zacatecas; empieza la colonización del norte", "Silver found in Zacatecas; settlement of the north begins"],
+  [1810, "Comienza la guerra de Independencia", "The War of Independence begins"],
+  [1821, "México se independiza de España", "Mexico becomes independent from Spain"],
+  [1836, "Texas se separa de México", "Texas breaks away from Mexico"],
+  [1846, "Guerra entre México y Estados Unidos (1846–1848)", "Mexican–American War (1846–1848)"],
+  [1858, "Guerra de Reforma (1858–1861)", "Reform War (1858–1861)"],
+  [1862, "Intervención francesa (1862–1867)", "French intervention (1862–1867)"],
+  [1876, "Empieza el Porfiriato", "The Porfiriato begins"],
+  [1910, "Revolución mexicana", "Mexican Revolution"],
+  [1926, "Guerra Cristera (1926–1929)", "Cristero War (1926–1929)"],
+  [1942, "Programa Bracero (1942–1964)", "Bracero Program (1942–1964)"]
+ ],
+ "ES": [
+  [1492, "Toma de Granada y expulsión de los judíos", "Fall of Granada and expulsion of the Jews"],
+  [1609, "Expulsión de los moriscos (1609–1614)", "Expulsion of the Moriscos (1609–1614)"],
+  [1701, "Guerra de Sucesión Española (1701–1714)", "War of the Spanish Succession (1701–1714)"],
+  [1808, "Guerra de la Independencia española (1808–1814)", "Peninsular War (1808–1814)"],
+  [1880, "Gran emigración española a América (c. 1880–1930)", "Mass Spanish emigration to the Americas (c. 1880–1930)"],
+  [1898, "España pierde Cuba, Puerto Rico y Filipinas", "Spain loses Cuba, Puerto Rico and the Philippines"],
+  [1936, "Guerra Civil Española (1936–1939) y exilio republicano", "Spanish Civil War (1936–1939) and Republican exile"]
+ ],
+ "PT": [
+  [1580, "Unión Ibérica: Portugal bajo la corona española (1580–1640)", "Iberian Union under the Spanish crown (1580–1640)"],
+  [1755, "Terremoto de Lisboa", "Lisbon earthquake"],
+  [1910, "Se proclama la República portuguesa", "The Portuguese Republic is proclaimed"]
+ ],
+ "IT": [
+  [1861, "Unificación de Italia", "Unification of Italy"],
+  [1880, "Gran emigración italiana a América (c. 1880–1915)", "Mass Italian emigration to the Americas (c. 1880–1915)"]
+ ],
+ "FR": [
+  [1789, "Revolución francesa", "French Revolution"],
+  [1804, "Napoleón se corona emperador", "Napoleon crowned emperor"],
+  [1870, "Guerra franco-prusiana", "Franco-Prussian War"]
+ ],
+ "DE": [
+  [1517, "Lutero publica sus 95 tesis: empieza la Reforma", "Luther's 95 Theses: the Reformation begins"],
+  [1618, "Guerra de los Treinta Años (1618–1648)", "Thirty Years' War (1618–1648)"],
+  [1848, "Revoluciones de 1848", "Revolutions of 1848"],
+  [1871, "Unificación de Alemania", "Unification of Germany"]
+ ],
+ "NL": [
+  [1568, "Guerra de los Ochenta Años (1568–1648)", "Eighty Years' War (1568–1648)"]
+ ],
+ "BE": [
+  [1830, "Independencia de Bélgica", "Belgian independence"]
+ ],
+ "GB": [
+  [1534, "Enrique VIII rompe con Roma", "Henry VIII breaks with Rome"],
+  [1642, "Guerra civil inglesa (1642–1651)", "English Civil War (1642–1651)"],
+  [1707, "Unión de Inglaterra y Escocia", "Union of England and Scotland"],
+  [1760, "Revolución industrial (c. 1760–1840)", "Industrial Revolution (c. 1760–1840)"]
+ ],
+ "IE": [
+  [1845, "Gran hambruna irlandesa (1845–1852)", "Great Famine (1845–1852)"],
+  [1922, "Nace el Estado Libre Irlandés", "The Irish Free State is founded"]
+ ],
+ "PL": [
+  [1795, "Tercera partición de Polonia", "Third Partition of Poland"]
+ ],
+ "US": [
+  [1607, "Fundación de Jamestown", "Jamestown is founded"],
+  [1620, "Llega el Mayflower a Plymouth", "The Mayflower lands at Plymouth"],
+  [1776, "Declaración de Independencia", "Declaration of Independence"],
+  [1803, "Compra de Luisiana", "Louisiana Purchase"],
+  [1830, "Ley de Traslado Forzoso de los Indios", "Indian Removal Act"],
+  [1849, "Fiebre del oro de California", "California Gold Rush"],
+  [1861, "Guerra de Secesión (1861–1865)", "Civil War (1861–1865)"],
+  [1862, "Ley de Asentamientos Rurales (Homestead Act)", "Homestead Act"],
+  [1869, "Ferrocarril transcontinental", "Transcontinental Railroad completed"],
+  [1892, "Abre Ellis Island", "Ellis Island opens"],
+  [1924, "Ley de inmigración de 1924", "Immigration Act of 1924"],
+  [1929, "Gran Depresión", "Great Depression"]
+ ],
+ "CA": [
+  [1608, "Fundación de Quebec", "Quebec City is founded"],
+  [1763, "Nueva Francia pasa a Gran Bretaña", "New France is ceded to Britain"],
+  [1867, "Confederación canadiense", "Canadian Confederation"]
+ ],
+ "GT": [
+  [1524, "Conquista de Guatemala", "Spanish conquest of Guatemala"],
+  [1773, "Terremotos de Santa Marta; la capital se traslada", "Santa Marta earthquakes; the capital is moved"],
+  [1821, "Independencia de Centroamérica", "Central American independence"]
+ ],
+ "SV": [[1821, "Independencia de Centroamérica", "Central American independence"]],
+ "HN": [[1821, "Independencia de Centroamérica", "Central American independence"]],
+ "NI": [[1821, "Independencia de Centroamérica", "Central American independence"]],
+ "CR": [[1821, "Independencia de Centroamérica", "Central American independence"]],
+ "CU": [
+  [1519, "La Habana se establece en su sitio actual", "Havana moves to its present site"],
+  [1868, "Guerra de los Diez Años (1868–1878)", "Ten Years' War (1868–1878)"],
+  [1898, "Fin del dominio español en Cuba", "End of Spanish rule in Cuba"],
+  [1959, "Revolución cubana", "Cuban Revolution"]
+ ],
+ "DO": [
+  [1496, "Fundación de Santo Domingo (c. 1496)", "Santo Domingo is founded (c. 1496)"],
+  [1844, "Independencia dominicana", "Dominican independence"],
+  [1930, "Comienza la dictadura de Trujillo", "Trujillo's dictatorship begins"]
+ ],
+ "PR": [
+  [1508, "Juan Ponce de León funda Caparra", "Juan Ponce de León founds Caparra"],
+  [1898, "Puerto Rico pasa a Estados Unidos", "Puerto Rico passes to the United States"],
+  [1917, "Ley Jones: ciudadanía estadounidense", "Jones Act: U.S. citizenship"]
+ ],
+ "CO": [
+  [1538, "Fundación de Bogotá", "Bogotá is founded"],
+  [1717, "Se crea el Virreinato de la Nueva Granada", "The Viceroyalty of New Granada is created"],
+  [1810, "Grito de independencia", "Cry of independence"],
+  [1819, "Batalla de Boyacá", "Battle of Boyacá"],
+  [1899, "Guerra de los Mil Días (1899–1902)", "Thousand Days' War (1899–1902)"],
+  [1948, "El Bogotazo y La Violencia", "The Bogotazo and La Violencia"]
+ ],
+ "VE": [
+  [1567, "Fundación de Caracas", "Caracas is founded"],
+  [1811, "Declaración de independencia", "Declaration of independence"],
+  [1914, "Empieza la explotación petrolera", "Oil production begins"]
+ ],
+ "EC": [
+  [1534, "Fundación de Quito", "Quito is founded"],
+  [1809, "Primer grito de independencia", "First cry of independence"],
+  [1822, "Batalla de Pichincha", "Battle of Pichincha"]
+ ],
+ "PE": [
+  [1532, "Captura de Atahualpa en Cajamarca", "Capture of Atahualpa at Cajamarca"],
+  [1535, "Fundación de Lima", "Lima is founded"],
+  [1542, "Se crea el Virreinato del Perú", "The Viceroyalty of Peru is created"],
+  [1780, "Rebelión de Túpac Amaru II", "Rebellion of Túpac Amaru II"],
+  [1821, "Independencia del Perú", "Peruvian independence"],
+  [1879, "Guerra del Pacífico (1879–1884)", "War of the Pacific (1879–1884)"]
+ ],
+ "BO": [
+  [1545, "Se descubre la plata de Potosí", "Silver discovered at Potosí"],
+  [1825, "Independencia de Bolivia", "Bolivian independence"],
+  [1932, "Guerra del Chaco (1932–1935)", "Chaco War (1932–1935)"]
+ ],
+ "CL": [
+  [1541, "Fundación de Santiago", "Santiago is founded"],
+  [1810, "Primera Junta de Gobierno", "First Government Junta"],
+  [1818, "Independencia de Chile", "Chilean independence"],
+  [1879, "Guerra del Pacífico (1879–1884)", "War of the Pacific (1879–1884)"]
+ ],
+ "AR": [
+  [1580, "Segunda fundación de Buenos Aires", "Second founding of Buenos Aires"],
+  [1776, "Se crea el Virreinato del Río de la Plata", "The Viceroyalty of the Río de la Plata is created"],
+  [1810, "Revolución de Mayo", "May Revolution"],
+  [1816, "Independencia argentina", "Argentine independence"],
+  [1880, "Inmigración masiva europea (c. 1880–1930)", "Mass European immigration (c. 1880–1930)"]
+ ],
+ "UY": [
+  [1726, "Fundación de Montevideo", "Montevideo is founded"],
+  [1825, "Declaratoria de independencia", "Declaration of independence"]
+ ],
+ "PY": [
+  [1537, "Fundación de Asunción", "Asunción is founded"],
+  [1811, "Independencia del Paraguay", "Paraguayan independence"],
+  [1864, "Guerra de la Triple Alianza (1864–1870)", "Paraguayan War (1864–1870)"],
+  [1932, "Guerra del Chaco (1932–1935)", "Chaco War (1932–1935)"]
+ ],
+ "BR": [
+  [1500, "Cabral llega a Brasil", "Cabral reaches Brazil"],
+  [1822, "Independencia de Brasil", "Brazilian independence"],
+  [1888, "Abolición de la esclavitud (Ley Áurea)", "Abolition of slavery (Golden Law)"]
+ ],
+ "PH": [
+  [1565, "Legazpi llega a Cebú; empieza el Galeón de Manila", "Legazpi reaches Cebu; the Manila galleon trade begins"],
+  [1571, "Fundación de Manila", "Manila is founded"],
+  [1898, "Fin del dominio español en Filipinas", "End of Spanish rule in the Philippines"]
+ ]
+}

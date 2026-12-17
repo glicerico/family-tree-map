@@ -1,0 +1,65 @@
+# Año de fundación (por europeos) de ciudades americanas y filipinas. Un evento anterior en
+# esa ciudad se marca como anacronismo. "ciudad" es el texto normalizado del primer componente
+# del lugar; "pais" el código ISO del país actual.
+ciudad,pais,anio
+monterrey,MX,1596
+saltillo,MX,1577
+cerralvo,MX,1582
+cadereyta jimenez,MX,1637
+puebla,MX,1531
+heroica puebla de zaragoza,MX,1531
+queretaro,MX,1531
+santiago de queretaro,MX,1531
+guadalajara,MX,1542
+zacatecas,MX,1546
+durango,MX,1563
+victoria de durango,MX,1563
+san luis potosi,MX,1592
+aguascalientes,MX,1575
+leon,MX,1576
+morelia,MX,1541
+chihuahua,MX,1709
+hermosillo,MX,1700
+veracruz,MX,1519
+merida,MX,1542
+campeche,MX,1540
+oaxaca,MX,1529
+lima,PE,1535
+trujillo,PE,1534
+arequipa,PE,1540
+bogota,CO,1538
+cartagena,CO,1533
+medellin,CO,1616
+cali,CO,1536
+quito,EC,1534
+guayaquil,EC,1538
+caracas,VE,1567
+santiago,CL,1541
+valparaiso,CL,1544
+concepcion,CL,1550
+buenos aires,AR,1536
+cordoba,AR,1573
+asuncion,PY,1537
+montevideo,UY,1724
+la paz,BO,1548
+potosi,BO,1545
+la habana,CU,1515
+havana,CU,1515
+san juan,PR,1521
+manila,PH,1571
+cebu,PH,1565
+san antonio,US,1718
+santa fe,US,1610
+san agustin,US,1565
+st augustine,US,1565
+los angeles,US,1781
+san francisco,US,1776
+san diego,US,1769
+new orleans,US,1718
+nueva orleans,US,1718
+philadelphia,US,1682
+boston,US,1630
+new york,US,1624
+nueva york,US,1624
+quebec,CA,1608
+montreal,CA,1642

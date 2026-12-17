@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="{{IDIOMA}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITULO}}</title>
+<meta name="claude:search" content="[[Atlas genealógico interactivo hecho a partir de un árbol familiar: un mapa animado que se puede mover y acercar muestra dónde nacieron los ancestros siglo a siglo, con capítulos por época, rutas migratorias, ramas de los abuelos, abanico de generaciones y pistas para investigar. Parecido a un atlas histórico nocturno o a una película de migración familiar.|Interactive genealogy atlas built from a family tree: an animated, pannable and zoomable map shows where ancestors were born century by century, with chapters by era, migration routes, grandparent branches, a generations fan chart and research clues. Like a night-time historical atlas or a family migration film.]]">
+<meta name="generator" content="Atlas ancestral">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>{{ESTILO}}</style>
+</head>
+<body>
+<header class="top">
+ <a class="marca" href="#inicio" id="marca">Atlas</a>
+ <nav class="scroll" aria-label="[[Secciones|Sections]]">
+  <a href="#capitulos">[[Capítulos|Chapters]]</a><a href="#ramas">[[Ramas|Branches]]</a><a href="#rutas">[[Rutas|Routes]]</a><a href="#hallazgos">[[Hallazgos|Findings]]</a><a href="#destacados" data-opt>[[Destacados|Featured]]</a><a href="#abanico">[[Abanico|Fan]]</a><a href="#origen">[[Origen|Origins]]</a><a href="#parejas">[[Parejas|Couples]]</a><a href="#notas" data-opt>[[Notas|Notes]]</a><a href="#pistas">[[Pistas|Clues]]</a><a href="#metodo">[[Método|Method]]</a>
+ </nav>
+ <div class="buscar">
+  <input id="q" type="search" autocomplete="off" placeholder="[[Buscar un ancestro|Find an ancestor]]" aria-label="[[Buscar un ancestro por nombre|Find an ancestor by name]]">
+  <ul id="qres" role="listbox" hidden></ul>
+ </div>
+</header>
+
+<section class="hero" id="inicio">
+ <div class="wrap intro">
+  <div>
+   <p class="kicker" id="kicker"></p>
+   <h1 id="h1">[[Tu atlas familiar|Your family atlas]]</h1>
+   <p class="lede" id="lede">[[Cargando el árbol…|Loading the tree…]]</p>
+  </div>
+  <div class="figs" id="figs"></div>
+ </div>
+ <div class="stage" id="stage">
+  <canvas id="map" role="img" aria-label="[[Mapa animado de los lugares de nacimiento de los ancestros; se puede arrastrar y acercar|Animated map of ancestors' birthplaces; drag and zoom to explore]]"></canvas>
+  <div class="ov yr" id="yr" aria-live="off"></div>
+  <div class="ov evcap" id="evcap"></div>
+  <div class="ov zoom" role="group" aria-label="Zoom">
+   <button id="z-in" aria-label="[[Acercar|Zoom in]]">+</button>
+   <button id="z-out" aria-label="[[Alejar|Zoom out]]">−</button>
+  </div>
+  <p class="ov hint" id="hint"></p>
+ </div>
+ <div class="wrap timebar">
+  <div class="tb">
+   <button id="play" class="play" aria-label="[[Reproducir|Play]]">▶</button>
+   <svg id="alive" aria-label="[[Ancestros vivos por año y rama; arrastra para cambiar el año|Living ancestors by year and branch; drag to change the year]]"></svg>
+  </div>
+  <div class="ctrls">
+   <div class="seg" role="group" aria-label="[[Vista del mapa|Map view]]" id="vistas"></div>
+   <div class="seg" role="group" aria-label="[[Color de los puntos|Dot colour]]">
+    <button class="pill" id="c-br" aria-pressed="true">[[Por rama|By branch]]</button>
+    <button class="pill" id="c-rg" aria-pressed="false">[[Por origen|By origin]]</button>
+   </div>
+   <label class="sw-follow"><input type="checkbox" id="seguir" checked> [[Seguir la historia con la cámara|Camera follows the story]]</label>
+   <label class="sw-follow"><input type="checkbox" id="rastro"> [[Conservar el rastro de las migraciones|Keep migration trails]]</label>
+   <div class="seg" role="group" aria-label="[[Velocidad|Speed]]">
+    <button class="pill" id="v1" aria-pressed="true">1×</button><button class="pill" id="v2" aria-pressed="false">2×</button><button class="pill" id="v4" aria-pressed="false">4×</button>
+   </div>
+  </div>
+  <div class="legend" id="legend" role="group" aria-label="[[Leyenda y filtros|Legend and filters]]"></div>
+ </div>
+</section>
+
+<section class="band" id="capitulos">
+ <div class="wrap">
+  <h2 id="cap-h">[[La historia de tu familia, siglo por siglo|Your family's story, century by century]]</h2>
+  <p class="lede">[[Cada capítulo resume quiénes nacieron en ese siglo, dónde, y qué fronteras cruzaron. Toca «Ver en el mapa» para reproducir ese siglo.|Each chapter sums up who was born in that century, where, and which borders they crossed. Tap "Show on map" to replay that century.]]</p>
+  <ol class="caps" id="caps"></ol>
+ </div>
+</section>
+
+<section class="band" id="ramas">
+ <div class="wrap">
+  <h2>[[Cuatro abuelos, cuatro rutas hasta ti|Four grandparents, four routes to you]]</h2>
+  <p class="lede" id="ramas-lede"></p>
+  <div class="grid4" id="ramas-g"></div>
+ </div>
+</section>
+
+<section class="band" id="rutas">
+ <div class="wrap">
+  <h2 id="rutas-h">[[Las rutas que trajeron a tu familia|The routes that brought your family]]</h2>
+  <p class="lede">[[Cada ruta cuenta a un ancestro nacido en un lugar cuyo hijo nació en otro. Es el rastro que dejan las migraciones en un árbol.|Each route counts an ancestor born in one place whose child was born in another: the trace migration leaves in a tree.]]</p>
+  <div class="two">
+   <div><h3>[[Entre países|Between countries]]</h3><div class="routes" id="rutas-int"></div></div>
+   <div><h3 id="rutas-dentro-h"></h3><div class="routes" id="rutas-nac"></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="hallazgos">
+ <div class="wrap">
+  <h2>[[Lo que encontramos en tu árbol|What we found in your tree]]</h2>
+  <div class="cards" id="hall"></div>
+ </div>
+</section>
+
+<section class="band" id="destacados" hidden>
+ <div class="wrap">
+  <h2>[[Personajes destacados|Featured people]]</h2>
+  <p class="lede">[[Junto a cada línea se marcan los eslabones sin ninguna fuente: ahí es donde una conexión famosa suele romperse.|Each line marks the links with no source at all: that is where a famous connection usually breaks.]]</p>
+  <div class="cards" id="dest"></div>
+ </div>
+</section>
+
+<section class="band" id="abanico">
+ <div class="wrap">
+  <h2>[[El abanico: cada anillo es una generación, cada hueco una pista|The fan: each ring is a generation, each gap a clue]]</h2>
+  <div class="two">
+   <div>
+    <div class="seg" role="group" aria-label="[[Color del abanico|Fan colour]]">
+     <button class="pill" id="m-br" aria-pressed="true">[[Rama|Branch]]</button>
+     <button class="pill" id="m-rg" aria-pressed="false">[[Origen|Origin]]</button>
+     <button class="pill" id="m-c" aria-pressed="false">[[Siglo|Century]]</button>
+     <button class="pill" id="m-src" aria-pressed="false">[[Fuentes|Sources]]</button>
+    </div>
+    <svg id="fan" viewBox="-330 -330 660 660" role="img" aria-label="[[Abanico de generaciones|Generations fan chart]]"></svg>
+    <div class="leg2" id="fanleg"></div>
+   </div>
+   <div>
+    <p id="fan-t1"></p>
+    <p>[[Los bordes rosas marcan a personas que aparecen en más de un lugar: desciendes de ellas por varios caminos. Es el «colapso de pedigrí», típico de comunidades pequeñas donde las mismas familias se casaban entre sí durante generaciones.|Pink outlines mark people who appear in more than one place: you descend from them by several paths. This is "pedigree collapse", typical of small communities where the same families intermarried for generations.]]</p>
+    <div class="callout" id="fanread"><b>[[Pasa el cursor por el abanico|Hover over the fan]]</b></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="origen">
+ <div class="wrap">
+  <h2 id="origen-h">[[De dónde viene cada generación|Where each generation comes from]]</h2>
+  <p class="lede">[[Cada barra es una generación y su ancho completo son todos los ancestros posibles en ella (2, 4, 8…). Los colores muestran dónde nacieron los que conoces; el rayado son los lugares vacíos.|Each bar is a generation, and its full width is every possible ancestor in it (2, 4, 8…). Colours show where the known ones were born; hatching marks the empty slots.]]</p>
+  <div class="leg2" id="rgleg"></div>
+  <div class="rows" id="comp"></div>
+  <h3 class="mt">[[Tu árbol «en papel»|Your tree "on paper"]]</h3>
+  <p>[[Si repartes tu ascendencia línea por línea (la mitad por cada padre, un cuarto por cada abuelo…) hasta el ancestro más lejano conocido de cada línea, así queda la mezcla. Es genealogía documental, no ADN.|If you split your ancestry line by line (half per parent, a quarter per grandparent…) up to the furthest known ancestor on each line, this is the mix. It is documentary genealogy, not DNA.]]</p>
+  <div class="rows" id="papel"></div>
+ </div>
+</section>
+
+<section class="band" id="parejas">
+ <div class="wrap">
+  <h2>[[¿Qué tan lejos buscaban pareja?|How far did they look for a spouse?]]</h2>
+  <div class="two">
+   <div><svg id="dist" role="img" aria-label="[[Distancia entre los lugares de nacimiento de cada pareja de ancestros|Distance between the birthplaces of each ancestral couple]]"></svg><div class="leg2" id="distleg"></div></div>
+   <div>
+    <p><span class="big" id="d-same">—</span><br><span class="small" id="d-same-t"></span></p>
+    <p>[[En el gran árbol de Geni que estudiaron Kaplanis y colaboradores (Science, 2018), quienes nacieron antes de 1750 casi siempre se casaban con alguien nacido a menos de 10 km; hacia 1950, a unos 100 km.|In the huge Geni tree studied by Kaplanis and colleagues (Science, 2018), people born before 1750 almost always married someone born within 10 km; by 1950, about 100 km away.]]</p>
+    <p id="rel-t"></p>
+    <ul class="list" id="rel"></ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="notas" hidden>
+ <div class="wrap">
+  <h2>[[Lo que cuentan las notas|What the notes say]]</h2>
+  <p class="lede">[[Biografías y transcripciones que dejaron otros investigadores en los perfiles. Conviene contrastarlas con las fuentes originales.|Biographies and transcriptions left by other researchers on the profiles. Check them against the original sources.]]</p>
+  <div class="cards" id="notas-c"></div>
+  <div id="castas-b" hidden>
+   <h3 class="mt">[[Castas y «calidades» en los registros|Castas and "calidades" in the records]]</h3>
+   <p>[[En la América española el cura anotaba la «calidad» de cada persona al bautizarla o casarla. No era una medida biológica sino una etiqueta social que podía cambiar de un registro a otro. Pasa el cursor o toca una etiqueta para ver qué significaba.|In Spanish America, priests recorded each person's "calidad" at baptism or marriage. It was a social label, not a biological measure, and could change from one record to the next. Hover or tap a label to see what it meant.]]</p>
+   <p class="small" id="castas-n"></p>
+   <ul class="list cols" id="castas"></ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="pistas">
+ <div class="wrap">
+  <h2>[[Pistas para seguir investigando|Clues for further research]]</h2>
+  <div class="cols">
+   <div><h3>[[Muros cercanos|Nearby brick walls]]</h3><p class="small">[[Ancestros sin padres registrados, cerca de ti en el árbol. Aquí rinde más buscar.|Ancestors with no recorded parents, close to you in the tree. Searching here pays off most.]]</p><ul class="list" id="p-muros"></ul></div>
+   <div><h3>[[Fechas que no cuadran|Dates that don't add up]]</h3><p class="small">[[Edades imposibles o eventos anteriores a la fundación del lugar. A veces delatan a dos personas homónimas fusionadas en una, o una generación que falta.|Impossible ages or events before the place was founded. They often reveal two namesakes merged into one, or a missing generation.]]</p><ul class="list" id="p-edad"></ul></div>
+   <div><h3>[[Lugares imprecisos o corregidos|Vague or corrected places]]</h3><p class="small">[[Nacimientos registrados solo con el país, y coordenadas que no coincidían con el texto del lugar. En este mapa ya están corregidas o descartadas.|Births recorded only with a country, and coordinates that didn't match the place text. They are already corrected or dropped on this map.]]</p><ul class="list" id="p-lugar"></ul></div>
+   <div><h3>[[Sin fuentes|No sources]]</h3><p class="small">[[Ancestros sin ningún registro adjunto. Cuanto más cerca de ti, más importa documentarlos.|Ancestors with no attached record. The closer to you, the more it matters.]]</p><ul class="list" id="p-src"></ul></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band" id="metodo">
+ <div class="wrap two">
+  <div>
+   <h2>[[Cómo se hizo este atlas|How this atlas was made]]</h2>
+   <p class="small" id="m-datos"></p>
+   <p class="small">[[<b>Fechas.</b> Cuando falta un nacimiento se estima a partir de los hijos, con la edad típica de padres y madres en este mismo árbol, y aparece con «≈». Cuando falta la muerte, el mapa supone unos 62 años de vida.|<b>Dates.</b> Missing births are estimated from the children, using the typical age of fathers and mothers in this same tree, and shown with "≈". Missing deaths assume about 62 years of life on the map.]]</p>
+   <p class="small" id="m-lugares"></p>
+   <p class="small" id="m-vivos"></p>
+   <p class="small">[[<b>Atención.</b> Los árboles colaborativos mezclan investigación sólida con conexiones sin pruebas, sobre todo en las generaciones más lejanas. Trata lo que ves aquí como pistas.|<b>Caution.</b> Collaborative trees mix solid research with unproven links, especially in distant generations. Treat what you see here as leads.]]</p>
+  </div>
+  <div>
+   <h3>[[Ideas en las que se inspira|Ideas it builds on]]</h3>
+   <ul class="refs small">
+    <li>[[Película de migración familiar: <a href="https://doi.org/10.1126/science.aam9309">Kaplanis et al., Science (2018)</a>, con 13 millones de perfiles de Geni.|Family migration film: <a href="https://doi.org/10.1126/science.aam9309">Kaplanis et al., Science (2018)</a>, with 13 million Geni profiles.]]</li>
+    <li>[[Abanico coloreado por lugar de nacimiento, como el de FamilySearch y los «migration pedigree charts».|Fan chart coloured by birthplace, like FamilySearch's and the "migration pedigree charts".]]</li>
+    <li>[[Vidas paralelas en el tiempo: <a href="https://idl.uw.edu/papers/timenets">TimeNets</a> (UW Interactive Data Lab).|Parallel lives over time: <a href="https://idl.uw.edu/papers/timenets">TimeNets</a> (UW Interactive Data Lab).]]</li>
+   </ul>
+   <p class="small" id="m-pie"></p>
+  </div>
+ </div>
+</footer>
+
+<aside id="ficha" hidden aria-label="[[Ficha|Details]]"><button id="cerrar" aria-label="[[Cerrar|Close]]">✕</button><div id="fbody"></div></aside>
+<div id="tip" role="tooltip"></div>
+<noscript><p class="band">[[Esta página necesita JavaScript para dibujar el mapa.|This page needs JavaScript to draw the map.]]</p></noscript>
+
+<script>{{D3}}</script>
+<script>{{TOPOJSON}}</script>
+<script type="application/json" id="datos">{{DATOS}}</script>
+<script>{{APP}}</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "_ayuda": "Agrupa estados (código ISO 3166-2) o países (ISO de dos letras) en regiones propias. Cada grupo recibe un color en el atlas. Úsalo con: python3 atlas.py construir ARCHIVO --regiones este_archivo.json",
+  "grupos": {
+    "Noreste": ["MX-NLE", "MX-COA", "MX-TAM", "US-TX"],
+    "Centro-norte minero": ["MX-ZAC", "MX-SLP", "MX-AGU", "MX-DUR"],
+    "Occidente": ["MX-JAL", "MX-NAY", "MX-COL", "MX-MIC"],
+    "Andalucía": ["ES-SE", "ES-CA", "ES-H", "ES-CO", "ES-MA", "ES-GR", "ES-J", "ES-AL"],
+    "Castilla": ["ES-BU", "ES-VA", "ES-SA", "ES-AV", "ES-SG", "ES-SO", "ES-P", "ES-ZA", "ES-LE", "ES-TO", "ES-CU", "ES-GU", "ES-M", "ES-CR", "ES-AB"],
+    "Norte de España": ["ES-BI", "ES-SS", "ES-VI", "ES-NA", "ES-S", "ES-O", "ES-LU", "ES-C", "ES-OR", "ES-PO"]
+  }
+}
